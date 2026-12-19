@@ -1,0 +1,30 @@
+TITAN 1.0
+Developed by Cassim Mushi
+
+Titan needs a Mac with Apple silicon (M1 or newer) and macOS 13 or later.
+
+
+INSTALL
+
+1. Drag Titan onto the Applications folder.
+2. Open Titan from Applications.
+
+
+THE FIRST TIME YOU OPEN IT
+
+macOS will say it could not verify Titan. That happens with any app that is
+not registered with Apple. You only need to do this once:
+
+1. In the message, click Done. Do not click Move to Trash.
+2. Open System Settings, then Privacy & Security.
+3. Scroll down to the line about Titan and click Open Anyway.
+4. Confirm with your password or Touch ID.
+
+On macOS 13 or 14 you can instead hold Control, click Titan, choose Open, and
+then click Open again.
+
+
+REMOVE
+
+Right-click Titan's menu bar icon, choose Quit Titan, then drag Titan from
+Applications to the Trash.

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en" data-theme="dusk" data-mode="dark">
+<meta charset="utf-8">
+<title>Titan</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+<script src="look.js"></script>
+<body data-window="main">
+<div class="shell wash">
+  <div class="top" data-tauri-drag-region>
+    <div class="brand"><img class="mark" alt="">Titan</div>
+    <h2 id="where"></h2>
+    <label class="search"><input id="search" type="text" placeholder="Search apps" aria-label="Search apps" spellcheck="false"></label>
+  </div>
+  <nav class="side" aria-label="Sections">
+    <div id="nav"></div>
+    <div class="foot" id="foot"></div>
+  </nav>
+  <main class="main" id="main">
+    <section class="strip" id="strip" aria-label="Your Mac"></section>
+    <section class="lists" id="lists" aria-label="Running apps">
+      <div class="bar"><span id="count"></span><label class="pickby">Sort by<select id="sort" aria-label="Sort by"><option value="mem">Memory</option><option value="cpu">Processor</option><option value="name">Name</option></select></label></div>
+      <div class="rows" id="rows"></div>
+    </section>
+    <section class="lists" id="installed" aria-label="Installed apps" hidden>
+      <div class="bar"><span id="installed-count"></span><label class="pickby">Sort by<select id="installed-sort" aria-label="Sort by"><option value="name">Name</option><option value="size">Size</option></select></label></div>
+      <div class="rows" id="installed-rows"></div>
+    </section>
+    <section class="detail" id="detail"></section>
+  </main>
+</div>
+<dialog id="dialog"></dialog>
+<script type="module" src="main.js"></script>
+</body>
+</html>

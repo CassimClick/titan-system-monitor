@@ -1,0 +1,38 @@
+/* Three themes, each with a light and a dark side. Every pair was checked for text contrast and
+   for chart colours that stay apart for colour-blind readers. Attributes work on any element,
+   which is how Settings shows small previews. */
+[data-mode="dark"] {
+  color-scheme: dark;
+  --ink: #ffffff;
+  --sheet: rgba(255, 255, 255, .09);
+  --sheet-edge: rgba(255, 255, 255, .20);
+  --well: rgba(12, 8, 22, .42);
+  --sel: rgba(12, 8, 22, .30);
+  --hover: rgba(255, 255, 255, .07);
+  --line: rgba(255, 255, 255, .13);
+  --btn: rgba(255, 255, 255, .19); --btn-over: rgba(255, 255, 255, .26); --btn-edge: rgba(255, 255, 255, .16);
+  --track: rgba(255, 255, 255, .17);
+  --float: #2b2338;
+  --good: #4ad295; --warn: #ffc65c; --bad: #ff9c9c;
+  --shade: rgba(0, 0, 0, .30);
+}
+[data-mode="light"] {
+  color-scheme: light;
+  --sheet: rgba(255, 255, 255, .50);
+  --sheet-edge: rgba(255, 255, 255, .85);
+  --well: rgba(255, 255, 255, .60);
+  --sel: rgba(255, 255, 255, .72);
+  --hover: rgba(255, 255, 255, .45);
+  --line: rgba(40, 25, 50, .13);
+  --btn: rgba(40, 25, 50, .14); --btn-over: rgba(40, 25, 50, .20); --btn-edge: rgba(40, 25, 50, .10);
+  --track: rgba(40, 25, 50, .13);
+  --float: #ffffff;
+  --good: #0f7a55; --warn: #b26a00; --bad: #c02a3a;
+  --shade: rgba(50, 30, 60, .16);
+}
+[data-theme="dusk"][data-mode="dark"] { --g1: 134 70 95; --g2: 95 70 118; --g3: 52 59 110; --ink-2: #eedce6; --series-1: #e0629a; --series-2: #3d9be0; --series-3: #c98a1a; --accent: #f3a6c6; --on-accent: #3a1626; }
+[data-theme="dusk"][data-mode="light"] { --g1: 251 228 230; --g2: 235 224 243; --g3: 217 226 246; --ink: #2e1f35; --ink-2: #5f4c68; --series-1: #d13f7f; --series-2: #2478d4; --series-3: #a86b00; --accent: #b02c69; --on-accent: #fff; }
+[data-theme="ocean"][data-mode="dark"] { --g1: 28 101 119; --g2: 34 80 124; --g3: 38 47 99; --ink-2: #d3e6ee; --series-1: #1fa5c0; --series-2: #e0703a; --series-3: #9a86ee; --accent: #8fe0ee; --on-accent: #0c2c38; --float: #1c2f45; }
+[data-theme="ocean"][data-mode="light"] { --g1: 220 243 244; --g2: 219 233 248; --g3: 221 224 246; --ink: #122a3a; --ink-2: #435d70; --series-1: #0b86a3; --series-2: #d9591c; --series-3: #6f55dc; --accent: #086a82; --on-accent: #fff; }
+[data-theme="amber"][data-mode="dark"] { --g1: 135 76 30; --g2: 110 59 50; --g3: 61 43 60; --ink-2: #f3e0cf; --series-1: #cb890d; --series-2: #d9608f; --series-3: #3f97d6; --accent: #ffcf86; --on-accent: #3b2206; --float: #3a2524; }
+[data-theme="amber"][data-mode="light"] { --g1: 253 236 203; --g2: 249 224 208; --g3: 240 217 218; --ink: #38220f; --ink-2: #6b4f38; --series-1: #b36a00; --series-2: #c93c78; --series-3: #2b74c9; --accent: #8a4f00; --on-accent: #fff; }

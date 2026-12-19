@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-theme="dusk" data-mode="dark">
+<meta charset="utf-8">
+<title>Titan</title>
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="style.css">
+<script src="look.js"></script>
+<body data-window="popover">
+<div class="pop wash">
+  <header>
+    <img class="mark" alt="">
+    <div><b>Titan</b><span class="state"><i class="dot"></i><span id="state">Reading your Mac…</span></span></div>
+    <button class="btn solid" id="open">Open Titan</button>
+  </header>
+  <div class="rings" id="rings"></div>
+  <div class="trio" id="trio"></div>
+  <div class="bar"><b>Hungriest apps</b><label class="pickby">Sort by<select id="sort" aria-label="Sort by"><option value="mem">Memory</option><option value="cpu">Processor</option></select></label></div>
+  <div class="list" id="list"></div>
+</div>
+<script type="module" src="popover.js"></script>
+</body>
+</html>

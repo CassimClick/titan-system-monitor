@@ -1,0 +1,6 @@
+{
+  "identifier": "default",
+  "description": "What the two Titan windows may do",
+  "windows": ["main", "popover"],
+  "permissions": ["core:event:default", "core:window:allow-start-dragging", "core:window:allow-internal-toggle-maximize"]
+}
