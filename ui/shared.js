@@ -26,6 +26,12 @@ const ICONS = {
   up: '<path d="M12 16V4M7 9l5-5 5 5M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   trash: '<path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10.2 10.5v5.5M13.8 10.5v5.5"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  quit: '<path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/>',
+  bolt: '<path d="M13 2.5 5 13.5h6L10.5 21.5 19 10h-6l0-7.5Z"/>',
+  power: '<path d="M12 3v9M7 6.6a7.5 7.5 0 1 0 10 0"/>',
   warn: '<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17h.01"/>',
 };
 
@@ -51,6 +57,8 @@ export function ico(name) {
   e.innerHTML = ICONS[name]; // fixed strings above, never data
   return e;
 }
+/** What a button holds: an icon and a word. */
+export const label = (icon, text) => [ico(icon), text];
 export const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 
 // Memory counts in 1024s like Activity Monitor; storage and speeds in 1000s like Finder.
@@ -229,6 +237,17 @@ export function tile(r, big) {
 export function sortRows(rows, by) {
   if (by === 'name') return [...rows].sort((a, b) => a.name.localeCompare(b.name) || b.mem - a.mem);
   return [...rows].sort((a, b) => (b[by] ?? -1) - (a[by] ?? -1) || b.mem - a.mem);
+}
+
+/** A question over the window. The × in the corner, or Escape, means "never mind". */
+export function dialog(title, kids, ...buttons) {
+  const d = document.querySelector('#dialog');
+  // Focused first, so a stray Return never does the dangerous thing.
+  const x = h('button', { class: 'shut', 'aria-label': 'Cancel', title: 'Cancel', autofocus: true, onclick: () => d.close() }, ico('x'));
+  if (kids.some((k) => k.querySelector('[autofocus]'))) x.removeAttribute('autofocus');
+  d.replaceChildren(h('h3', {}, title), ...kids, ...(buttons.length ? [h('div', { class: 'acts' }, ...buttons)] : []), x);
+  if (!d.open) d.showModal();
+  return d;
 }
 
 // Quitting

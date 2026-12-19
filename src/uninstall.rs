@@ -52,10 +52,10 @@ const VAGUE: [&str; 14] = [
     "caches", "logs", "jetbrains",
 ];
 
-fn inspect(app: &Path) -> Option<Installed> {
+fn inspect(app: &Path, with_macos: bool) -> Option<Installed> {
     let meta = app.symlink_metadata().ok()?;
     const SF_RESTRICTED: u32 = 0x0008_0000; // part of macOS itself
-    if !meta.is_dir() || meta.st_flags() & SF_RESTRICTED != 0 {
+    if !meta.is_dir() || meta.st_flags() & SF_RESTRICTED != 0 && !with_macos {
         return None;
     }
     let stem = app.file_stem()?.to_string_lossy().into_owned();
@@ -75,15 +75,15 @@ fn inspect(app: &Path) -> Option<Installed> {
     })
 }
 
-fn scan(roots: &[PathBuf]) -> Vec<Installed> {
+fn scan(roots: &[PathBuf], with_macos: bool) -> Vec<Installed> {
     let is_app = |p: &Path| p.extension().is_some_and(|e| e == "app");
     let list = |d: &Path| std::fs::read_dir(d).into_iter().flatten().flatten().map(|e| e.path()).collect::<Vec<_>>();
     let mut out = vec![];
     for p in roots.iter().flat_map(|r| list(r)) {
         if is_app(&p) {
-            out.extend(inspect(&p));
+            out.extend(inspect(&p, with_macos));
         } else if p.symlink_metadata().is_ok_and(|m| m.is_dir()) {
-            out.extend(list(&p).iter().filter(|p| is_app(p)).filter_map(|p| inspect(p)));
+            out.extend(list(&p).iter().filter(|p| is_app(p)).filter_map(|p| inspect(p, with_macos)));
         }
     }
     out
@@ -91,8 +91,16 @@ fn scan(roots: &[PathBuf]) -> Vec<Installed> {
 
 /// Everything in both Applications folders except macOS's own apps and Titan.
 pub fn installed() -> Vec<Installed> {
+    tidy(scan(&[PathBuf::from("/Applications"), home().join("Applications")], false))
+}
+
+/// Every app that could open at login, macOS's own included.
+pub fn openable() -> Vec<Installed> {
+    tidy(scan(&["/Applications".into(), home().join("Applications"), "/System/Applications".into(), "/System/Cryptexes/App/System/Applications".into()], true))
+}
+
+fn tidy(mut v: Vec<Installed>) -> Vec<Installed> {
     let me = std::env::current_exe().unwrap_or_default();
-    let mut v = scan(&[PathBuf::from("/Applications"), home().join("Applications")]);
     v.retain(|a| !me.starts_with(&a.id) && a.bundle_id.as_deref() != Some("com.titan.systemmonitor"));
     v.sort_by_key(|a| a.name.to_lowercase());
     v
@@ -313,7 +321,7 @@ mod tests {
                 std::fs::create_dir_all(p).unwrap();
             }
         }
-        let all = scan(&[apps]);
+        let all = scan(&[apps], false);
         assert_eq!(all.len(), 4, "nested apps are found, links are not");
         assert_eq!(
             found(&lib, all.clone(), "Foo"),
@@ -330,7 +338,7 @@ mod tests {
         app(&t.0.join("A"), "Foo", "com.acme.foo");
         app(&t.0.join("A"), "Foo old", "com.acme.foo");
         std::fs::create_dir_all(t.0.join("Library/Caches/com.acme.foo")).unwrap();
-        assert!(found(&t.0.join("Library"), scan(&[t.0.join("A")]), "Foo").is_empty());
+        assert!(found(&t.0.join("Library"), scan(&[t.0.join("A")], false), "Foo").is_empty());
     }
 
     #[test]

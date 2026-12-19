@@ -49,6 +49,27 @@ pub fn stop_file(plist: &Path) {
     quiet(&["bootout", &domain(), &plist.to_string_lossy()]);
 }
 
+/// Jobs the user, or an app, has switched on or off for good. A file's own setting counts otherwise.
+pub fn switched() -> Vec<(String, bool)> {
+    let out = Command::new("/bin/launchctl").args(["print-disabled", &domain()]).output();
+    out.map(|o| parse_switched(&String::from_utf8_lossy(&o.stdout))).unwrap_or_default()
+}
+
+/// `"label" => enabled` lines. macOS 13 and older say `false`, meaning "not disabled".
+fn parse_switched(text: &str) -> Vec<(String, bool)> {
+    text.lines()
+        .filter_map(|l| {
+            let (label, state) = l.trim().split_once(" => ")?;
+            Some((label.trim_matches('"').to_string(), matches!(state, "enabled" | "false")))
+        })
+        .collect()
+}
+
+/// Lets a job start at login, or stops it from doing so. Does not touch it now.
+pub fn switch(label: &str, on: bool) {
+    quiet(&[if on { "enable" } else { "disable" }, &format!("{}/{label}", domain())]);
+}
+
 fn quiet(args: &[&str]) {
     let _ = Command::new("/bin/launchctl").args(args).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
@@ -56,6 +77,13 @@ fn quiet(args: &[&str]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_both_spellings_of_switched_off() {
+        let new = "\tdisabled services = {\n\t\t\"a.b\" => enabled\n\t\t\"c@1\" => disabled\n\t}\n";
+        assert_eq!(parse_switched(new), [("a.b".to_string(), true), ("c@1".to_string(), false)]);
+        assert_eq!(parse_switched("\"a\" => false\n\"b\" => true"), [("a".to_string(), true), ("b".to_string(), false)]);
+    }
 
     #[test]
     fn finds_only_the_apps_own_jobs() {

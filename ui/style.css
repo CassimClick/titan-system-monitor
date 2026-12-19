@@ -171,19 +171,46 @@ h3.over { margin: 18px 0 4px; }
 .lock { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 18px 22px; color: var(--ink-2); text-align: center; }
 
 /* Plain and red buttons share one edge and a solid fill, so they also look the same size. */
-.btn { height: 30px; padding: 0 14px; border-radius: 9px; background: var(--btn); box-shadow: inset 0 0 0 1px var(--btn-edge); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 12px; border-radius: 9px; background: var(--btn); box-shadow: inset 0 0 0 1px var(--btn-edge); white-space: nowrap; }
+.btn svg { width: 14px; height: 14px; stroke-width: 2; }
 .btn:hover:not(:disabled) { background: var(--btn-over); }
 .btn.solid { background: var(--accent); color: var(--on-accent); font-weight: 600; box-shadow: none; }
 .btn.solid:hover:not(:disabled) { background: var(--accent); filter: brightness(1.07); }
 .btn.kill { background: #c23546; color: #fff; }
 .btn.kill:hover:not(:disabled) { background: #d23f51; }
-.btn.big { height: 38px; width: 132px; padding: 0; border-radius: 11px; font-weight: 600; }
+.btn.big { height: 32px; width: 112px; padding: 0; font-weight: 600; }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .foot-acts { padding: 12px 18px 16px; }
 .acts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 /* Every button in a dialog is the same size, whatever it says. */
-dialog .acts { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-dialog .btn { height: 36px; padding: 0 6px; border-radius: 10px; font-weight: 600; }
+dialog .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: max-content; margin-left: auto; }
+dialog .btn { height: 32px; min-width: 112px; font-weight: 600; }
+.shut { position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; color: var(--ink-2); }
+.shut:hover { background: var(--hover); color: var(--ink); }
+.shut svg { width: 15px; height: 15px; stroke-width: 2; }
+
+/* Startup */
+.boot { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 48px; }
+.boot + .boot { border-top: 1px solid var(--line); }
+.well > p + div { margin-top: 8px; }
+.boot .tile { width: 34px; height: 34px; border-radius: 9px; background: var(--hover); color: var(--ink-2); }
+.boot .tile.img { background: none; }
+.boot .tile img:not([src]) { visibility: hidden; }
+.boot b, .boot small { display: block; }
+.boot b { font-weight: 560; }
+.boot small { font-size: 12px; color: var(--ink-2); }
+.onoff { width: 38px; height: 22px; padding: 2px; border-radius: 22px; background: var(--track); }
+.onoff i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .16s ease-out; }
+.onoff[aria-checked="true"] { background: var(--accent); }
+.onoff[aria-checked="true"] i { transform: translateX(16px); }
+.none { padding: 10px 0; color: var(--ink-2); }
+.more { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 4px 16px 6px; color: var(--ink-2); }
+.more .btn { color: var(--ink); }
+dialog .search { width: 100%; margin: 10px 0 8px; }
+.choices { height: 300px; overflow-y: auto; margin: 0 -10px -8px; }
+.choice { display: flex; align-items: center; gap: 11px; width: 100%; height: 42px; padding: 0 10px; border-radius: 10px; text-align: left; }
+.choice:hover { background: var(--hover); }
+.choice .tile { width: 28px; height: 28px; border-radius: 7px; }
 
 /* Settings */
 .picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -219,7 +246,7 @@ dialog .btn { height: 36px; padding: 0 6px; border-radius: 10px; font-weight: 60
 
 dialog { margin: auto; width: 392px; padding: 22px; border: 0; border-radius: 18px; background: var(--float); color: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
 dialog::backdrop { background: rgba(10, 6, 18, .42); }
-dialog h3 { font-size: 17px; margin-bottom: 6px; }
+dialog h3 { font-size: 17px; margin: 0 28px 6px 0; overflow-wrap: anywhere; }
 dialog p { color: var(--ink-2); margin-bottom: 18px; }
 .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); max-width: 92%; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 14px; background: var(--float); box-shadow: 0 8px 30px var(--shade), inset 0 0 0 1px var(--line); z-index: 9; }
 

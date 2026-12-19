@@ -13,6 +13,9 @@ pub struct Settings {
     pub logo: String,
     pub theme: String,
     pub dark: bool,
+    /// Open at login, and where Titan was when macOS was last asked to do that.
+    pub login: bool,
+    pub login_path: String,
 }
 
 pub const THEMES: [&str; 3] = ["dusk", "ocean", "amber"];
@@ -30,7 +33,7 @@ impl Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true }
+        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true, login: true, login_path: String::new() }
     }
 }
 
@@ -99,7 +102,7 @@ mod tests {
     #[test]
     fn older_files_still_load() {
         let s: Settings = serde_json::from_str(r#"{"menu_bar":"cpu"}"#).unwrap();
-        assert!(s.menu_bar == Show::Cpu && s.logo == "rocket-blue" && s.theme() == "dusk" && s.mode() == "dark");
+        assert!(s.menu_bar == Show::Cpu && s.logo == "rocket-blue" && s.theme() == "dusk" && s.mode() == "dark" && s.login);
         let odd: Settings = serde_json::from_str(r#"{"theme":"';alert(1)//","dark":false}"#).unwrap();
         assert_eq!((odd.theme(), odd.mode()), ("dusk", "light"));
     }

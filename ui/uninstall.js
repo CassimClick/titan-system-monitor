@@ -1,5 +1,5 @@
 // The Uninstaller page: every installed app, what it left on the disk, and one button to remove it.
-import { disk, h, invoke, setText, tile, toast } from './shared.js';
+import { dialog, disk, h, invoke, label as face, setText, tile, toast } from './shared.js';
 
 const $ = (q) => document.querySelector(q);
 const body = $('#installed-rows');
@@ -63,7 +63,7 @@ async function pick(a) {
   draw();
   const mine = turn;
   const lead = h('p', { class: 'lead num' }, 'Looking for its files…'), files = h('div');
-  const go = h('button', { class: 'btn big kill', disabled: true }, 'Uninstall');
+  const go = h('button', { class: 'btn big kill', disabled: true }, ...face('trash', 'Uninstall'));
   $('#detail').replaceChildren(
     h('div', { class: 'scroll' }, h('div', { class: 'who' }, tile(a, true), h('div', { style: { minWidth: 0 } }, h('h1', { title: a.id }, a.name), lead)), files),
     h('div', { class: 'acts foot-acts' }, go));
@@ -83,19 +83,11 @@ async function pick(a) {
   go.onclick = () => confirm(a, chosen(), total());
 }
 
-function ask(title, kids, ...buttons) {
-  const d = $('#dialog');
-  d.replaceChildren(h('h3', {}, title), ...kids, h('div', { class: 'acts' }, ...buttons));
-  if (!d.open) d.showModal();
-  return d;
-}
-
 function confirm(a, items, total) {
   const files = items.length - 1;
-  const d = ask(`Uninstall ${a.name}?`,
+  const d = dialog(`Uninstall ${a.name}?`,
     [h('p', {}, `Titan closes ${a.name} and moves it${files ? ` and ${files} ${files === 1 ? 'file or folder' : 'files and folders'} it left behind` : ''} to the Trash, ${size(total)} in all. Its settings and saved data go too. You can still put things back until you empty the Trash.`)],
-    h('button', { class: 'btn', autofocus: true, onclick: () => d.close() }, 'Cancel'),
-    h('button', { class: 'btn kill', onclick: () => { d.close(); run(a, items); } }, 'Uninstall'));
+    h('button', { class: 'btn kill', onclick: () => { d.close(); run(a, items); } }, ...face('trash', 'Uninstall')));
 }
 
 async function run(a, items) {
@@ -117,7 +109,7 @@ async function run(a, items) {
   draw();
   toast(`${a.name} is uninstalled. Empty the Trash to free ${size(done.freed)}.`);
   if (done.failed.length) {
-    const d = ask(`${a.name} is gone, but some files stayed`, [h('p', {}, 'macOS protects these from other apps. You can drag them to the Trash in Finder.'), h('ul', {}, ...done.failed.map((p) => h('li', {}, p)))],
-      h('button', { class: 'btn solid', onclick: () => d.close() }, 'OK'));
+    const d = dialog(`${a.name} is gone, but some files stayed`, [h('p', {}, 'macOS protects these from other apps. You can drag them to the Trash in Finder.'), h('ul', {}, ...done.failed.map((p) => h('li', {}, p)))],
+      h('button', { class: 'btn solid', onclick: () => d.close() }, ...face('check', 'OK')));
   }
 }

@@ -13,7 +13,7 @@ mkdir -p release "$DISK" "$WORK/mount"
 chmod 755 "$DISK"
 ditto "$APP" "$DISK/Titan.app"
 ln -s /Applications "$DISK/Applications"
-cp scripts/how-to-install.txt "$DISK/How to install.txt"
+sed "s/@VERSION@/$VERSION/" scripts/how-to-install.txt > "$DISK/How to install.txt"
 cp icons/Titan.icns "$DISK/.VolumeIcon.icns"
 hdiutil create -quiet -volname "Titan $VERSION" -srcfolder "$DISK" -fs HFS+ -format UDRW "$WORK/rw.dmg"
 # The "has a custom icon" mark can only be set on the mounted disk.

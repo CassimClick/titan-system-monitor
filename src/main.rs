@@ -7,6 +7,7 @@ mod sampler;
 #[cfg(feature = "selftest")]
 mod selftest;
 mod settings;
+mod startup;
 mod tray;
 mod uninstall;
 mod windows;
@@ -144,6 +145,41 @@ fn uninstall(shared: State<Shared>, id: String, paths: Vec<String>) -> Result<un
 }
 
 #[tauri::command(async)]
+fn startup_list() -> startup::Startup {
+    startup::list()
+}
+
+#[tauri::command(async)]
+fn startup_choices() -> Vec<uninstall::Installed> {
+    uninstall::openable()
+}
+
+#[tauri::command(async)]
+fn startup_add(id: String) -> Result<(), String> {
+    startup::add(&id)
+}
+
+#[tauri::command(async)]
+fn startup_remove(id: String) -> Result<(), String> {
+    startup::remove(&id)
+}
+
+#[tauri::command(async)]
+fn startup_switch(id: String, on: bool) -> Result<(), String> {
+    startup::switch(&id, on)
+}
+
+#[tauri::command(async)]
+fn startup_titan(store: State<Store>, on: bool) -> Result<(), String> {
+    startup::set_titan(&store, on)
+}
+
+#[tauri::command(async)]
+fn startup_settings() {
+    startup::open_settings();
+}
+
+#[tauri::command(async)]
 fn stop_process(shared: State<Shared>, id: String, pid: i32, start: u64, force: bool) -> Result<(), String> {
     apps::stop_process(&lookup(&shared, &id)?, pid, start, force)?;
     refresh_soon(&shared);
@@ -151,9 +187,8 @@ fn stop_process(shared: State<Shared>, id: String, pid: i32, start: u64, force: 
 }
 
 #[tauri::command(async)]
-fn icon(shared: State<Shared>, id: String) -> Option<String> {
-    let known = shared.groups.lock().unwrap().iter().any(|g| g.id == id);
-    if !id.ends_with(".app") || !(known || uninstall::is_installed(&id)) {
+fn icon(id: String) -> Option<String> {
+    if !id.ends_with(".app") || !std::path::Path::new(&id).is_dir() {
         return None;
     }
     let png = apps::icon_png(&id)?;
@@ -263,14 +298,19 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             version, start, visible, children, quit, stop_process, icon, open_main, hide_popover, exit,
             logo, logos, upload_logo, save_logo, set_look,
-            installed, app_size, uninstall_plan, uninstall
+            installed, app_size, uninstall_plan, uninstall,
+            startup_list, startup_choices, startup_add, startup_remove, startup_switch, startup_titan, startup_settings
         ])
         .setup(|app| {
             let handle = app.handle().clone();
             app.manage(Store::open(&handle)?);
             tray::create(&handle)?;
             logo::apply(&handle);
-            windows::open_main(&handle);
+            // At login Titan waits in the menu bar instead of putting a window in the way.
+            if !startup::at_login() {
+                windows::open_main(&handle);
+            }
+            startup::by_default(&app.state::<Store>());
             #[cfg(feature = "selftest")]
             selftest::run(handle.clone());
             std::thread::spawn(move || sampler::run(handle));

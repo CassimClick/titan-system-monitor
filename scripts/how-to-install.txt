@@ -1,4 +1,4 @@
-TITAN 1.0
+TITAN @VERSION@
 Developed by Cassim Mushi
 
 Titan needs a Mac with Apple silicon (M1 or newer) and macOS 13 or later.
@@ -26,5 +26,6 @@ then click Open again.
 
 REMOVE
 
-Right-click Titan's menu bar icon, choose Quit Titan, then drag Titan from
-Applications to the Trash.
+1. In Titan, open Startup and switch Titan off.
+2. Right-click Titan's menu bar icon and choose Quit Titan.
+3. Drag Titan from Applications to the Trash.

@@ -1,4 +1,5 @@
-import { THEMES, chart, chooseLook, connect, deg, disk, diskLevel, diskPct, fullness, h, ico, invoke, live, look, mem, memPct, pct, pressure, quit, rate, s, setText, sortRows, spark, sub, tile, toast } from './shared.js';
+import { THEMES, chart, chooseLook, connect, deg, dialog, disk, diskLevel, diskPct, fullness, h, ico, invoke, label, live, look, mem, memPct, pct, pressure, quit, rate, s, setText, sortRows, spark, sub, tile, toast } from './shared.js';
+import * as startup from './startup.js';
 import * as uninstaller from './uninstall.js';
 
 const $ = (q) => document.querySelector(q);
@@ -29,6 +30,7 @@ const PAGES = {
   app: ['apps', 'Apps', () => count('app'), 'app', 'mem'],
   background: ['cog', 'Background', () => count('background'), 'background', 'mem'],
   system: ['lock', 'System', () => count('system'), 'system', 'mem'],
+  startup: ['power', 'Startup', () => ''],
   uninstall: ['trash', 'Uninstaller', () => ''],
   settings: ['gear', 'Settings', () => ''],
 };
@@ -37,7 +39,7 @@ for (const [id, [icon, name]] of Object.entries(PAGES)) {
   if (id === 'settings') break;
   if (id === 'memory') $('#nav').append(h('h3', {}, 'Monitor'));
   if (id === 'all') $('#nav').append(h('h3', {}, 'Running now'));
-  if (id === 'uninstall') $('#nav').append(h('h3', {}, 'Clean up'));
+  if (id === 'startup') $('#nav').append(h('h3', {}, 'Manage'));
   const n = h('span', { class: 'num' });
   const b = h('button', { class: 'nav', onclick: () => go(id) }, ico(icon), h('span', {}, name), n);
   navs[id] = { b, n };
@@ -176,6 +178,7 @@ const BUILD = {
   network: () => join(head((x) => `${rate(x.net_in)} down, ${rate(x.net_out)} up`, () => 'Everything going through Wi-Fi and Ethernet.'),
     tall(two('Last ten minutes', { key: 'net_in', name: 'Download' }, { key: 'net_out', name: 'Upload' })),
     facts([['Fastest download', peak('net_in')], ['Fastest upload', peak('net_out')]])),
+  startup: () => [startup.page(), () => {}],
   settings: () => join(head(() => 'Settings', () => 'Make Titan yours. Themes apply right away.'), [[themes(), logos(), about()], () => {}]),
 };
 
@@ -205,7 +208,7 @@ function about() {
 function logos() {
   const grid = h('div', { class: 'picks logos', role: 'radiogroup', 'aria-label': 'Logo' });
   const state = h('p', { role: 'status' });
-  const save = h('button', { class: 'btn solid', disabled: true }, 'Save logo');
+  const save = h('button', { class: 'btn solid', disabled: true }, ...label('check', 'Save Logo'));
   const file = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Upload a logo' });
   let saved = null, pick = null, list = [], fresh = false;
   const draw = () => {
@@ -243,16 +246,10 @@ function logos() {
 }
 
 function confirmForce(r) {
-  const d = $('#dialog');
-  const close = () => d.close();
-  d.replaceChildren(
-    h('h3', {}, `Force quit ${r.name}?`),
-    h('p', {}, `This closes ${r.count === 1 ? 'the app' : `all ${r.count} of its processes`}, its menu bar icon and anything it started. It stays closed until you open it or log in again. Unsaved work is lost.`),
-    h('div', { class: 'acts' },
-      h('button', { class: 'btn', onclick: close, autofocus: true }, 'Cancel'),
-      h('button', { class: 'btn', onclick: () => { close(); quit(r, false, confirmForce); } }, 'Quit Normally'),
-      h('button', { class: 'btn kill', onclick: () => { close(); quit(r, true); } }, 'Force Quit')));
-  d.showModal();
+  const d = dialog(`Force quit ${r.name}?`,
+    [h('p', {}, `This closes ${r.count === 1 ? 'the app' : `all ${r.count} of its processes`}, its menu bar icon and anything it started. It stays closed until you open it or log in again. Unsaved work is lost.`)],
+    h('button', { class: 'btn', onclick: () => { d.close(); quit(r, false, confirmForce); } }, ...label('quit', 'Quit Normally')),
+    h('button', { class: 'btn kill', onclick: () => { d.close(); quit(r, true); } }, ...label('bolt', 'Force Quit')));
 }
 
 /** The detail side for one app. */
@@ -268,8 +265,8 @@ function appDetail(first) {
   const foot = r.protected
     ? h('p', { class: 'lock' }, ico('lock'), r.is_self ? 'This is Titan itself. Right-click its menu bar icon to quit.' : 'Protected. Closing this could disrupt your Mac.')
     : h('div', { class: 'acts foot-acts' },
-      h('button', { class: 'btn big', onclick: () => quit(r, false, confirmForce) }, 'Quit'),
-      h('button', { class: 'btn big kill', onclick: () => confirmForce(r) }, 'Force Quit'));
+      h('button', { class: 'btn big', onclick: () => quit(r, false, confirmForce) }, ...label('quit', 'Quit')),
+      h('button', { class: 'btn big kill', onclick: () => confirmForce(r) }, ...label('bolt', 'Force Quit')));
   async function list() {
     if (busy || kids.matches(':hover')) return; // leave it alone while it is being pointed at
     busy = true;
@@ -373,7 +370,8 @@ function go(id) {
   update = () => {};
   if (id === 'uninstall') uninstaller.open(query);
   else uninstaller.close();
-  if (live.tick || id === 'settings') showDetail();
+  if (id !== 'startup') startup.close();
+  if (live.tick || id === 'settings' || id === 'startup') showDetail();
   if (live.tick) { strip(live.tick.stats); update(live.tick.stats); }
 }
 
