@@ -1,5 +1,6 @@
 mod apps;
 mod drives;
+mod erase;
 mod jobs;
 mod logo;
 mod procs;

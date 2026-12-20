@@ -106,6 +106,12 @@ fn login_items() -> Vec<Entry> {
         .collect()
 }
 
+/// The login items that open something inside an app.
+pub fn items_of(app: &Path) -> Vec<String> {
+    let all = LoginItems::open().map(|l| l.items()).unwrap_or_default();
+    all.iter().filter(|i| path_of(i).is_some_and(|p| p.starts_with(app))).map(number).collect()
+}
+
 pub fn add(app: &str) -> Result<(), String> {
     let path = Path::new(app);
     if !path.is_absolute() || !path.is_dir() || path.extension().is_none_or(|e| e != "app") {

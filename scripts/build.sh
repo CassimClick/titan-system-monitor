@@ -32,7 +32,6 @@ cat > "$APP/Contents/Info.plist" <<P
 <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
 <key>NSHumanReadableCopyright</key><string>© 2026 Cassim Mushi</string>
 <key>NSHighResolutionCapable</key><true/>
-<key>NSAppleEventsUsageDescription</key><string>Titan asks Finder to move apps that need your password to the Trash.</string>
 </dict></plist>
 P
 codesign --force --sign - "$APP"

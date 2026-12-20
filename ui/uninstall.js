@@ -5,6 +5,7 @@ const $ = (q) => document.querySelector(q);
 const body = $('#installed-rows');
 const size = (b) => (b === null || b === undefined ? '–' : b >= 1e9 ? disk(b) : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
 let apps = [], picked = null, query = '', turn = 0, busy = false;
+const FOLD = ['Temporary files', 'Crash reports', 'Scripts', 'Website data'];
 const sizes = new Map();
 const els = new Map();
 
@@ -31,7 +32,7 @@ function draw() {
 }
 
 const intro = () => $('#detail').replaceChildren(h('div', { class: 'scroll' }, h('h1', {}, 'Uninstall an app'),
-  h('p', { class: 'lead' }, 'Choose an app on the left. Titan shows the app and the files it left around your Mac, and asks before removing anything. Apps that come with macOS are not listed.')));
+  h('p', { class: 'lead' }, 'Choose an app on the left. Titan finds the app and everything it left around your Mac, asks once, then deletes it for good. Nothing goes to the Trash. Apps that come with macOS are not listed.')));
 
 export async function open(q) {
   const mine = ++turn;
@@ -74,9 +75,17 @@ async function pick(a) {
   const chosen = () => items.filter((i) => !keep.has(i.path));
   const total = () => chosen().reduce((n, i) => n + (i.size ?? 0), 0);
   const label = () => setText(lead, `${chosen().length} of ${items.length} ${items.length === 1 ? 'item' : 'items'} chosen, ${size(total())}.`);
-  files.replaceChildren(h('h3', { class: 'over' }, 'What will be removed'), ...items.map((i, n) => {
-    const box = h('input', { type: 'checkbox', checked: true, disabled: n === 0, onchange: () => { box.checked ? keep.delete(i.path) : keep.add(i.path); label(); } });
-    return h('label', { class: 'file', title: i.path }, box, h('span', { style: { minWidth: 0 } }, h('b', {}, i.kind), h('small', { class: 'cut' }, '\u200e' + i.path)), h('span', { class: 'num' }, size(i.size)));
+  // Small things an app has dozens of share one line.
+  const lines = [];
+  for (const i of items) {
+    const same = FOLD.includes(i.kind) && lines.find((l) => l[0].kind === i.kind);
+    same ? same.push(i) : lines.push([i]);
+  }
+  files.replaceChildren(h('h3', { class: 'over' }, 'What will be deleted'), ...lines.map((l, n) => {
+    const box = h('input', { type: 'checkbox', checked: true, disabled: n === 0, onchange: () => { for (const i of l) box.checked ? keep.delete(i.path) : keep.add(i.path); label(); } });
+    const sum = l.some((i) => i.size !== null) ? l.reduce((t, i) => t + (i.size ?? 0), 0) : null;
+    return h('label', { class: 'file', title: l.map((i) => i.path).join('\n') }, box,
+      h('span', { style: { minWidth: 0 } }, h('b', {}, l[0].kind), h('small', { class: 'cut' }, '\u200e' + (l.length > 1 ? `${l.length} items` : l[0].path))), h('span', { class: 'num' }, size(sum)));
   }));
   label();
   go.disabled = busy;
@@ -86,8 +95,8 @@ async function pick(a) {
 function confirm(a, items, total) {
   const files = items.length - 1;
   const d = dialog(`Uninstall ${a.name}?`,
-    [h('p', {}, `Titan closes ${a.name} and moves it${files ? ` and ${files} ${files === 1 ? 'file or folder' : 'files and folders'} it left behind` : ''} to the Trash, ${size(total)} in all. Its settings and saved data go too. You can still put things back until you empty the Trash.`)],
-    h('button', { class: 'btn kill', onclick: () => { d.close(); run(a, items); } }, ...face('trash', 'Uninstall')));
+    [h('p', {}, `Titan closes ${a.name} and deletes it${files ? ` with ${files} ${files === 1 ? 'file or folder' : 'files and folders'} it left behind` : ''}, ${size(total)} in all. Its settings and saved data go too. `, h('b', {}, 'This cannot be undone.'))],
+    h('button', { class: 'btn kill', onclick: () => { d.close(); run(a, items); } }, ...face('trash', 'Delete Forever')));
 }
 
 async function run(a, items) {
@@ -107,9 +116,12 @@ async function run(a, items) {
   els.delete(a.id);
   if (picked === a.id && !$('#installed').hidden) { picked = null; intro(); }
   draw();
-  toast(`${a.name} is uninstalled. Empty the Trash to free ${size(done.freed)}.`);
+  toast(`${a.name} is gone for good. ${size(done.freed)} freed.`);
   if (done.failed.length) {
-    const d = dialog(`${a.name} is gone, but some files stayed`, [h('p', {}, 'macOS protects these from other apps. You can drag them to the Trash in Finder.'), h('ul', {}, ...done.failed.map((p) => h('li', {}, p)))],
+    const d = dialog(`${a.name} is gone, but some files stayed`, [h('p', {}, 'macOS did not let Titan delete these. Allow Titan under Full Disk Access in System Settings, Privacy & Security, or delete them in Finder.'), h('ul', {}, ...done.failed.map((p) => h('li', {}, p)))],
+      h('button', { class: 'btn solid', onclick: () => d.close() }, ...face('check', 'OK')));
+  } else if (done.empty) {
+    const d = dialog(`${a.name} is gone for good`, [h('p', {}, `${size(done.freed)} freed. macOS keeps ${done.empty === 1 ? 'one empty folder' : `${done.empty} empty folders`} with a tiny marker file that no app may delete. ${a.name}’s data in ${done.empty === 1 ? 'it is' : 'them is'} deleted.`)],
       h('button', { class: 'btn solid', onclick: () => d.close() }, ...face('check', 'OK')));
   }
 }

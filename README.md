@@ -7,7 +7,7 @@
 **A light, good-looking system monitor for your Mac.**<br>
 See what is using your memory, processor, disk and network, and stop it in one click.
 
-Version 1.1 · macOS 13 or later · Apple silicon · Built with Rust
+Version 1.2 · macOS 13 or later · Apple silicon · Built with Rust
 
 [**Download**](https://github.com/CassimClick/titan-system-monitor/releases) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
 
@@ -31,7 +31,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 - **A Force Quit that lasts.** Titan closes every part of an app and switches off the background job that would reopen it, until you next log in. Parts of macOS are protected.
 - **Every drive.** Your Mac's own disk, USB drives, memory cards, disk images and network drives appear as you connect them.
 - **Control what starts with your Mac.** Add or remove the apps that open at login, and switch off background helpers you do not need.
-- **A clean uninstaller.** See an app's data, caches and settings before you remove it. Titan asks first, then moves everything to the Trash.
+- **A clean uninstaller.** See an app's data, caches, settings and startup entries before you remove it. Titan asks first, then deletes everything for good.
 - **Your style.** Three themes, each in light and dark, and your choice of logo. You can also upload your own.
 - **Easy on your Mac.** The app is under 7 MB. It needs no administrator password to read your Mac's sensors.
 
@@ -50,7 +50,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 
 You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. Titan has been tested on macOS 15.
 
-1. Download `Titan-1.1.dmg` from [Releases](https://github.com/CassimClick/titan-system-monitor/releases).
+1. Download `Titan-1.2.dmg` from [Releases](https://github.com/CassimClick/titan-system-monitor/releases).
 2. Open it and drag **Titan** onto **Applications**.
 3. Open Titan from Applications.
 
@@ -67,7 +67,8 @@ Titan is not registered with Apple yet, so macOS says it could not verify the ap
 - **Force Quit loses unsaved work,** and also closes programs the app started, such as a server you started from Terminal.
 - **Titan starts with your Mac** and waits in the menu bar without opening a window. Switch that off on the Startup page if you prefer.
 - **Startup changes count from your next login.** Some apps keep their own startup switch, which you find in **System Settings > General > Login Items**.
-- **Uninstalled apps stay in the Trash** until you empty it, so you can change your mind. For some apps macOS asks for your password. Titan never sees it.
+- **Uninstalling cannot be undone.** The app and its files are deleted, not moved to the Trash. Untick anything you want to keep. For some apps macOS asks for your password, which Titan never sees.
+- **What the uninstaller leaves alone:** documents you made, folders that other apps share, and hidden folders in your home folder. macOS also keeps a tiny marker file for some apps that only it can remove.
 - **Your data stays on your Mac.** Titan reads your Mac's own sensors and sends nothing anywhere. Your choices are kept in `~/Library/Application Support/com.titan.systemmonitor`.
 
 ## Build it yourself
@@ -92,7 +93,8 @@ cargo test                     # runs the tests
 | `src/procs.rs` | Reads processes and groups helpers under their app |
 | `src/apps.rs`, `src/jobs.rs` | Quit and Force Quit, and the background jobs that reopen apps |
 | `src/startup.rs` | What opens at login, and Titan's own place there |
-| `src/uninstall.rs` | Finds an app's files and moves them to the Trash |
+| `src/uninstall.rs` | Finds an app's files |
+| `src/erase.rs` | Deletes them for good, with the checks that protect everything else |
 | `src/drives.rs` | Lists the drives |
 | `src/tray.rs`, `src/windows.rs` | The menu bar icon and the two windows |
 | `src/settings.rs`, `src/logo.rs` | Saved choices and the logo |

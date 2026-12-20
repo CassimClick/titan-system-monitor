@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2 (19 December 2026)
+
+### Changed
+
+- **Uninstalling is now final.** The app and its files are deleted for good instead of going to the Trash.
+- The uninstaller finds more: startup entries, crash reports, temporary files, plug-ins, shared data, and the data of helpers inside the app. It also clears the app's privacy permissions.
+- After deleting, Titan looks again and removes anything that came back.
+- One password question covers everything that needs an administrator.
+
 ## 1.1 (19 December 2026)
 
 ### New
