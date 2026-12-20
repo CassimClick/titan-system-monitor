@@ -1,4 +1,4 @@
-import { connect, deg, disk, diskLevel, diskPct, h, ico, invoke, live, mem, memPct, pct, pressure, quit, rate, s, setText, sortRows, sub, tile } from './shared.js';
+import { arrange, connect, deg, disk, diskLevel, diskPct, enter, h, ico, invoke, live, mem, memPct, pct, pressure, quit, rate, s, setText, sortRows, sub, tile } from './shared.js';
 
 const $ = (q) => document.querySelector(q);
 const ROUND = 2 * Math.PI * 37;
@@ -44,6 +44,7 @@ function make(r) {
     setText(val, by === 'mem' ? mem(r.mem) : pct(r.cpu));
     setText(small, mode === 'ask' ? 'Force loses unsaved work' : by === 'mem' ? sub(r) : mem(r.mem));
     if (mode === item.mode) return;
+    const first = item.mode === null;
     item.mode = mode;
     el.classList.toggle('asking', mode === 'ask');
     if (mode === 'ask') {
@@ -54,6 +55,7 @@ function make(r) {
     } else {
       end.replaceChildren(val, h('button', { class: 'x', 'aria-label': 'Quit ' + r.name, title: 'Quit ' + r.name, onclick: () => { asking = item.r.id; render(); } }, ico('x')));
     }
+    if (!first) enter(end);
   };
   return item;
 }
@@ -63,12 +65,13 @@ function render() {
   const show = sortRows(live.tick.rows.filter((r) => !r.protected), by).slice(0, 25);
   const ids = new Set(show.map((r) => r.id));
   for (const [id, it] of rows) if (!ids.has(id)) { it.el.remove(); rows.delete(id); }
+  const fresh = new Set();
   for (const r of show) {
-    if (!rows.has(r.id)) { rows.set(r.id, make(r)); list.append(rows.get(r.id).el); }
+    if (!rows.has(r.id)) { const it = make(r); rows.set(r.id, it); list.append(it.el); fresh.add(it.el); }
     rows.get(r.id).update(r);
   }
   // Never shuffle rows under the pointer: a click must land on the app it was aimed at.
-  if (!hover && !asking) show.forEach((r, i) => { const el = rows.get(r.id).el; if (list.children[i] !== el) list.insertBefore(el, list.children[i] ?? null); });
+  if (!hover && !asking) arrange(list, show.map((r) => rows.get(r.id).el), fresh);
 }
 
 $('.pickby').append(ico('chev'));

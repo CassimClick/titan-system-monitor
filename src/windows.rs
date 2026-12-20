@@ -27,8 +27,7 @@ fn native_theme(app: &AppHandle) -> Theme {
 
 /// Hands the saved theme to a page before it draws, so it never flashes the wrong colours.
 fn look_script(app: &AppHandle) -> String {
-    let s = app.state::<Store>().get();
-    format!("window.__LOOK__ = {{ theme: '{}', mode: '{}' }};", s.theme(), s.mode())
+    format!("window.__LOOK__ = {};", app.state::<Store>().get().look())
 }
 
 /// Switches the blur behind open windows to match.

@@ -1,4 +1,6 @@
 // Pieces both windows use: formatting, icons, small charts and the quit flow.
+import { arrange, enter, leave, melt } from './motion.js';
+export { arrange, enter };
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 export { invoke };
@@ -92,15 +94,37 @@ async function showLogo() {
 }
 
 // Theme
-export const THEMES = [['dusk', 'Dusk'], ['ocean', 'Ocean'], ['amber', 'Amber']];
-export const look = () => ({ ...document.documentElement.dataset });
-export function setLook({ theme, mode }) {
-  Object.assign(document.documentElement.dataset, { theme, mode });
-  document.dispatchEvent(new Event('look'));
+export const THEMES = [['dusk', 'Dusk'], ['ocean', 'Ocean'], ['amber', 'Amber'], ['glass', 'Glass']];
+/** `clear` is null until the transparency slider has been used. */
+export function look() {
+  const { theme, mode, clear } = document.documentElement.dataset;
+  return { theme, mode, clear: clear === undefined ? null : Number(clear) };
+}
+export function setLook(next) {
+  const now = look();
+  const apply = () => { window.applyLook(next); document.dispatchEvent(new Event('look')); };
+  now.theme === next.theme && now.mode === next.mode ? apply() : melt(apply);
+}
+/** Keeps a control in step with the look for as long as it is on the page. */
+export function follow(el, draw) {
+  let seen = false;
+  const run = () => {
+    if (el.isConnected) seen = true;
+    else if (seen) return document.removeEventListener('look', run);
+    draw();
+  };
+  document.addEventListener('look', run);
+  draw();
+  return el;
+}
+/** The sun and moon switch. */
+export function modeSwitch() {
+  const b = h('button', { class: 'switch', role: 'switch', 'aria-label': 'Dark mode', title: 'Light or dark', onclick: () => chooseLook({ mode: look().mode === 'dark' ? 'light' : 'dark' }) }, h('i'), ico('sun'), ico('moon'));
+  return follow(b, () => b.setAttribute('aria-checked', String(look().mode === 'dark')));
 }
 /** Shows the change at once, then saves it. Goes back if it cannot be saved. */
-export async function chooseLook(change) {
-  const before = look(), next = { ...before, ...change };
+export async function chooseLook(change, before = look()) {
+  const next = { ...look(), ...change };
   setLook(next);
   try { await invoke('set_look', next); } catch (e) { setLook(before); toast(String(e)); }
 }
@@ -129,7 +153,7 @@ export async function connect(onTick) {
     invoke('visible', { on });
   };
   await listen('logo', showLogo);
-  await listen('look', (e) => setLook(e.payload));
+  await listen('look', (e) => { if (e.payload.from !== me) setLook(e.payload); });
   showLogo();
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -253,12 +277,14 @@ export function dialog(title, kids, ...buttons) {
 // Quitting
 let toastTimer;
 export function toast(text, action) {
-  document.querySelector('.toast')?.remove();
+  const old = document.querySelector('.toast');
+  old?.remove();
   clearTimeout(toastTimer);
   const t = h('div', { class: 'toast', role: 'status' }, text);
-  if (action) t.append(h('button', { class: 'btn danger', onclick: () => { t.remove(); action.run(); } }, action.label));
+  if (action) t.append(h('button', { class: 'btn danger', onclick: () => { leave(t); action.run(); } }, action.label));
   (document.querySelector('dialog[open]') ?? document.body).append(t);
-  toastTimer = setTimeout(() => t.remove(), action ? 12000 : 4500);
+  if (!old) enter(t);
+  toastTimer = setTimeout(() => leave(t), action ? 12000 : 4500);
 }
 export async function quit(r, force, askForce) {
   if (force) toast(`Closing ${r.name}…`);

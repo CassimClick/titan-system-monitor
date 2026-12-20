@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3 (20 December 2026)
+
+### New
+
+- **Glass theme.** Clear, calm and neutral, in light and dark.
+- **Transparency slider.** Make the windows solid or see-through, in every theme. Each theme starts at what suits it, and Reset brings that back.
+
+### Changed
+
+- Smooth movement everywhere: pages settle in, apps slide to their new place in the list, bars glide and themes melt into each other. Questions open with a small bounce. All of it is off when macOS is set to reduce motion.
+- The light and dark switch in Settings is the same one as in the side panel.
+
 ## 1.2 (19 December 2026)
 
 ### Changed

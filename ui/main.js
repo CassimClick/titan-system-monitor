@@ -1,4 +1,4 @@
-import { THEMES, chart, chooseLook, connect, deg, dialog, disk, diskLevel, diskPct, fullness, h, ico, invoke, label, live, look, mem, memPct, pct, pressure, quit, rate, s, setText, sortRows, spark, sub, tile, toast } from './shared.js';
+import { THEMES, arrange, chart, chooseLook, connect, deg, dialog, disk, diskLevel, diskPct, enter, follow, fullness, h, ico, invoke, label, live, look, mem, memPct, modeSwitch, pct, pressure, quit, rate, s, setLook, setText, sortRows, spark, sub, tile, toast } from './shared.js';
 import * as startup from './startup.js';
 import * as uninstaller from './uninstall.js';
 
@@ -47,11 +47,7 @@ for (const [id, [icon, name]] of Object.entries(PAGES)) {
 }
 // Settings at the bottom left, light and dark at the bottom right
 navs.settings = { b: h('button', { class: 'gear', 'aria-label': 'Settings', title: 'Settings', onclick: () => go('settings') }, ico('gear')), n: h('span') };
-const dark = h('button', { class: 'switch', role: 'switch', 'aria-label': 'Dark mode', title: 'Light or dark', onclick: () => chooseLook({ mode: look().mode === 'dark' ? 'light' : 'dark' }) }, h('i'), ico('sun'), ico('moon'));
-$('#foot').append(navs.settings.b, dark);
-const showMode = () => dark.setAttribute('aria-checked', String(look().mode === 'dark'));
-document.addEventListener('look', showMode);
-showMode();
+$('#foot').append(navs.settings.b, modeSwitch());
 
 // Building blocks for the detail side
 const well = (title, side, ...kids) => h('section', { class: 'well' }, h('header', {}, h('h3', {}, title), side), ...kids);
@@ -183,18 +179,34 @@ const BUILD = {
 };
 
 function themes() {
-  const grid = h('div', { class: 'picks', role: 'radiogroup', 'aria-label': 'Theme' });
-  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Light or dark' });
-  const draw = () => {
-    if (!grid.isConnected && grid.childElementCount) return document.removeEventListener('look', draw);
+  const picks = THEMES.map(([id, name]) => {
+    const mini = h('div', { class: 'mini wash', 'data-theme': id, 'aria-hidden': 'true' }, h('i'), h('span', {}, h('b'), h('u'), h('u'), h('u')));
+    return [id, mini, h('button', { class: 'pick', role: 'radio', onclick: () => chooseLook({ theme: id }) }, mini, name)];
+  });
+  const grid = h('div', { class: 'picks', role: 'radiogroup', 'aria-label': 'Theme' }, ...picks.map((p) => p[2]));
+  return well('Theme', modeSwitch(), follow(grid, () => {
     const now = look();
-    seg.replaceChildren(...[['light', 'sun', 'Light'], ['dark', 'moon', 'Dark']].map(([m, i, n]) => h('button', { 'aria-pressed': String(now.mode === m), onclick: () => chooseLook({ mode: m }) }, ico(i), n)));
-    grid.replaceChildren(...THEMES.map(([id, name]) => h('button', { class: 'pick', role: 'radio', 'aria-checked': String(now.theme === id), onclick: () => chooseLook({ theme: id }) },
-      h('div', { class: 'mini wash', 'data-theme': id, 'data-mode': now.mode, 'aria-hidden': 'true' }, h('i'), h('span', {}, h('b'), h('u'), h('u'), h('u'))), name)));
-  };
-  document.addEventListener('look', draw);
-  draw();
-  return well('Theme', seg, grid);
+    for (const [id, mini, el] of picks) { mini.dataset.mode = now.mode; el.setAttribute('aria-checked', String(now.theme === id)); }
+  }), transparency());
+}
+
+/** How see-through the windows are, in every theme. Moves live, and is saved when let go. */
+function transparency() {
+  const out = h('output', { class: 'num' }), reset = h('button', { title: 'Back to what suits the theme', onclick: () => chooseLook({ clear: null }) }, 'Reset');
+  let before = null;
+  const slide = h('input', { type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Transparency',
+    oninput: () => { before ??= look(); setLook({ ...look(), clear: Number(slide.value) }); },
+    onchange: () => { chooseLook({ clear: Number(slide.value) }, before ?? look()); before = null; } });
+  const box = h('div', { class: 'clear' }, h('b', {}, 'Transparency'), h('small', {}, 'Solid'), slide, h('small', {}, 'See-through'), out, reset);
+  return follow(box, () => {
+    const { clear } = look(), usual = getComputedStyle(document.documentElement).getPropertyValue('--usual') * 100;
+    const v = clear ?? Math.round(usual);
+    slide.value = v;
+    slide.style.setProperty('--at', v + '%');
+    slide.setAttribute('aria-valuetext', v + '% see-through');
+    setText(out, v + '%');
+    reset.disabled = clear === null;
+  });
 }
 
 function about() {
@@ -306,6 +318,7 @@ function showDetail() {
   shown = key;
   const [els, upd] = r ? appDetail(r) : BUILD[page] ? BUILD[page]() : [[h('p', { class: 'empty' }, 'Nothing running here.')], () => {}];
   $('#detail').replaceChildren(...(r ? els : [h('div', { class: 'scroll' }, ...els)]));
+  enter($('#detail').firstElementChild); // the buttons below stay put
   update = upd;
 }
 
@@ -346,12 +359,13 @@ function renderList(force) {
   const ids = new Set(show.map((r) => r.id));
   for (const [id, it] of rows) if (!ids.has(id)) { it.el.remove(); rows.delete(id); }
   empty.remove();
+  const fresh = new Set();
   for (const r of show) {
-    if (!rows.has(r.id)) { rows.set(r.id, make(r)); body.append(rows.get(r.id).el); }
+    if (!rows.has(r.id)) { const it = make(r); rows.set(r.id, it); body.append(it.el); fresh.add(it.el); }
     rows.get(r.id).update(r);
   }
   // Never shuffle rows under the pointer: a click must land on the app it was aimed at.
-  if (force || !hover) show.forEach((r, i) => { const el = rows.get(r.id).el; if (body.children[i] !== el) body.insertBefore(el, body.children[i] ?? null); });
+  if (force || !hover) arrange(body, show.map((r) => rows.get(r.id).el), fresh, force !== 'page');
   if (!show.length) { setText(empty, q ? `Nothing running matches “${query.trim()}”.` : 'Nothing running here.'); body.append(empty); }
   setText($('#count'), `${show.length} ${want === 'app' ? (show.length === 1 ? 'app' : 'apps') : 'running'}`);
   $('#count').title = want === 'all' || want === 'system' ? `macOS keeps ${live.tick.hidden} more system processes private.` : '';
@@ -366,7 +380,8 @@ function go(id) {
   for (const k in navs) k === id ? navs[k].b.setAttribute('aria-current', 'page') : navs[k].b.removeAttribute('aria-current');
   setText($('#where'), PAGES[id][1]);
   body.scrollTop = 0;
-  renderList(true);
+  renderList('page');
+  enter(...[$('#strip'), $('#lists'), $('#installed')].filter((e) => !e.hidden));
   update = () => {};
   if (id === 'uninstall') uninstaller.open(query);
   else uninstaller.close();

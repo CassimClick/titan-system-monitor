@@ -7,7 +7,7 @@
 **A light, good-looking system monitor for your Mac.**<br>
 See what is using your memory, processor, disk and network, and stop it in one click.
 
-Version 1.2 · macOS 13 or later · Apple silicon · Built with Rust
+Version 1.3 · macOS 13 or later · Apple silicon · Built with Rust
 
 [**Download**](https://github.com/CassimClick/titan-system-monitor/releases) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
 
@@ -32,13 +32,14 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 - **Every drive.** Your Mac's own disk, USB drives, memory cards, disk images and network drives appear as you connect them.
 - **Control what starts with your Mac.** Add or remove the apps that open at login, and switch off background helpers you do not need.
 - **A clean uninstaller.** See an app's data, caches, settings and startup entries before you remove it. Titan asks first, then deletes everything for good.
-- **Your style.** Three themes, each in light and dark, and your choice of logo. You can also upload your own.
+- **Your style.** Four themes, each in light and dark, a slider for how see-through the windows are, and your choice of logo. You can also upload your own.
 - **Easy on your Mac.** The app is under 7 MB. It needs no administrator password to read your Mac's sensors.
 
 ## Screenshots
 
 |  |  |
 |:---:|:---:|
+| <img src="docs/screenshots/glass-dark.png" alt="The Glass theme in dark mode"><br>**Glass**, dark | <img src="docs/screenshots/glass-light.png" alt="The Glass theme in light mode"><br>**Glass**, light |
 | <img src="docs/screenshots/memory.png" alt="The Memory page, Amber theme"><br>**Memory**, in Amber | <img src="docs/screenshots/storage.png" alt="The Storage page, Ocean theme"><br>**Storage**, in Ocean |
 | <img src="docs/screenshots/force.png" alt="The Force Quit question"><br>**Force Quit** asks first | <img src="docs/screenshots/uninstall.png" alt="The Uninstaller with the files an app left behind"><br>**Uninstaller** |
 | <img src="docs/screenshots/startup.png" alt="The Startup page, with apps that open at login and background helpers"><br>**Startup**, in Ocean | <img src="docs/screenshots/settings.png" alt="The Settings page"><br>**Settings** |
@@ -50,7 +51,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 
 You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. Titan has been tested on macOS 15.
 
-1. Download `Titan-1.2.dmg` from [Releases](https://github.com/CassimClick/titan-system-monitor/releases).
+1. Download `Titan-1.3.dmg` from [Releases](https://github.com/CassimClick/titan-system-monitor/releases).
 2. Open it and drag **Titan** onto **Applications**.
 3. Open Titan from Applications.
 

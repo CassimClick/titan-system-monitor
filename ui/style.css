@@ -10,7 +10,12 @@ button:disabled { opacity: .4; }
 svg.i { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .num { font-variant-numeric: tabular-nums; }
 .cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wash { background: linear-gradient(168deg, rgb(var(--g1) / .90), rgb(var(--g2) / .92) 48%, rgb(var(--g3) / .94)); }
+.wash { --solid: calc(1 - var(--chosen, var(--usual)) * var(--reach)); --wash: linear-gradient(168deg, rgb(var(--g1) / var(--solid)), rgb(var(--g2) / var(--solid)) 48%, rgb(var(--g3) / var(--solid))); background: var(--wash); }
+/* Glass: two faint lights behind the pane, and a thin bright edge on everything that lies on it. */
+[data-theme="glass"] .wash { background: radial-gradient(70% 60% at 8% 0%, rgb(124 142 255 / .15), transparent), radial-gradient(60% 60% at 96% 100%, rgb(38 178 138 / .12), transparent), var(--wash); }
+[data-theme="glass"] :is(.well, .gauge, .trio) { box-shadow: inset 0 0 0 1px var(--line), inset 0 1px 0 var(--line); }
+[data-theme="glass"] .gauge:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+[data-theme="glass"] :is(dialog, .toast, .tip) { background: color-mix(in srgb, var(--float) 82%, transparent); -webkit-backdrop-filter: blur(26px) saturate(1.4); backdrop-filter: blur(26px) saturate(1.4); }
 ::-webkit-scrollbar { width: 9px; }
 ::-webkit-scrollbar-thumb { background: var(--track); border-radius: 9px; border: 2px solid transparent; background-clip: content-box; }
 
@@ -220,8 +225,8 @@ dialog .search { width: 100%; margin: 10px 0 8px; }
 .logos { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); margin: 12px 0 14px; }
 .logos img, .plus { width: 60px; height: 60px; }
 .plus { display: grid; place-items: center; border-radius: 14px; border: 1.5px dashed var(--ink-2); }
-.mini { width: 100%; height: 92px; border-radius: 9px; display: grid; grid-template-columns: 30% 1fr; gap: 9px; padding: 15px 10px 10px 8px; overflow: hidden; }
-.mini.wash { background: linear-gradient(168deg, rgb(var(--g1)), rgb(var(--g2)) 48%, rgb(var(--g3))); }
+.mini { width: 100%; height: 72px; border-radius: 9px; display: grid; grid-template-columns: 30% 1fr; gap: 9px; padding: 15px 10px 10px 8px; overflow: hidden; }
+.mini.wash, [data-theme="glass"] .mini.wash { background: linear-gradient(168deg, rgb(var(--g1)), rgb(var(--g2)) 48%, rgb(var(--g3))); }
 .mini > i { border-radius: 5px; background: var(--sheet); border: 1px solid var(--sheet-edge); }
 .mini > span { display: grid; align-content: start; gap: 7px; }
 .mini b { height: 7px; width: 70%; border-radius: 7px; background: var(--ink); }
@@ -229,10 +234,17 @@ dialog .search { width: 100%; margin: 10px 0 8px; }
 .mini u::before { content: ""; display: block; height: 100%; width: 72%; border-radius: 5px; background: var(--series-1); }
 .mini u + u::before { width: 45%; background: var(--series-2); }
 .mini u + u + u::before { width: 28%; background: var(--series-3); }
-.seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--sel); }
-.seg button { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 13px; border-radius: 7px; color: var(--ink-2); }
-.seg button svg { width: 14px; height: 14px; }
-.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.clear { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.clear b { font-weight: 600; margin-right: 6px; }
+.clear small { white-space: nowrap; font-size: 12px; color: var(--ink-2); }
+.clear output { min-width: 38px; text-align: right; }
+.clear button { padding: 3px 8px; border-radius: 6px; font-size: 12px; color: var(--accent); }
+.clear button:hover { background: var(--hover); }
+.clear button:disabled { opacity: 0; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: none; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--accent) var(--at), var(--track) var(--at)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); transition: transform .16s ease-out; }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
 .save { display: flex; align-items: center; gap: 12px; }
 .save p { flex: 1; color: var(--ink-2); }
 .about { display: flex; align-items: center; gap: 14px; }
@@ -242,9 +254,9 @@ dialog .search { width: 100%; margin: 10px 0 8px; }
 .about span { display: block; color: var(--ink-2); }
 .about div:last-child { margin-left: auto; text-align: right; }
 .about b { font-weight: 600; }
-.well > p { color: var(--ink-2); max-width: 60ch; }
+.well > p { color: var(--ink-2); max-width: 100ch; }
 
-dialog { margin: auto; width: 392px; padding: 22px; border: 0; border-radius: 18px; background: var(--float); color: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+dialog { position: fixed; inset: 0; height: fit-content; margin: auto; width: 392px; padding: 22px; border: 0; border-radius: 18px; background: var(--float); color: var(--ink); box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
 dialog::backdrop { background: rgba(10, 6, 18, .42); }
 dialog h3 { font-size: 17px; margin: 0 28px 6px 0; overflow-wrap: anywhere; }
 dialog p { color: var(--ink-2); margin-bottom: 18px; }
@@ -292,4 +304,18 @@ dialog p { color: var(--ink-2); margin-bottom: 18px; }
 .item .x svg { width: 13px; height: 13px; }
 .item .btn { height: 26px; width: 48px; padding: 0; font-size: 12px; font-weight: 600; }
 .item .acts { gap: 5px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Motion. Short and soft, the same everywhere; things that move or enter are in motion.js. */
+button, label, .app, .kid, .item, .file, .tile, .search { transition: background-color .18s ease-out, color .18s ease-out, box-shadow .18s ease-out, opacity .18s ease-out, transform .18s ease-out, filter .18s ease-out; }
+.track i, .stack i { transition: width .6s cubic-bezier(.2, .7, .3, 1), background-color .3s ease-out; }
+.dot { transition: background-color .3s ease-out; }
+/* Questions spring open with a small bounce, and simply fade away. */
+dialog { opacity: 0; transform: scale(.95); pointer-events: none; transition: opacity .18s ease-out, transform .18s ease-out, overlay .18s allow-discrete, display .18s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; pointer-events: auto; transition: opacity .2s ease-out, transform .6s linear(0, .3 6%, .84 15%, 1.14 23%, 1.21 29%, 1.1 40%, .96 52%, .94 58%, .995 72%, 1.015 80%, 1), overlay .2s allow-discrete, display .2s allow-discrete; }
+dialog::backdrop { opacity: 0; transition: opacity .24s ease-out, overlay .18s allow-discrete, display .18s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(22px) scale(.72); } dialog[open]::backdrop { opacity: 0; } }
+/* A change of theme melts from one to the other, and never swallows a click. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { *, ::backdrop { transition: none !important; } }

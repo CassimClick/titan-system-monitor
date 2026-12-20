@@ -262,16 +262,19 @@ fn save_logo(app: AppHandle, store: State<Store>, upload: State<Upload>, id: Str
 }
 
 #[tauri::command]
-fn set_look(app: AppHandle, store: State<Store>, theme: String, mode: String) -> Result<(), String> {
-    if !settings::THEMES.contains(&theme.as_str()) || !["light", "dark"].contains(&mode.as_str()) {
+fn set_look(app: AppHandle, window: WebviewWindow, store: State<Store>, theme: String, mode: String, clear: Option<u8>) -> Result<(), String> {
+    if !settings::THEMES.contains(&theme.as_str()) || !["light", "dark"].contains(&mode.as_str()) || clear.is_some_and(|c| c > 100) {
         return Err("Titan does not know that theme.".into());
     }
     store.set(|s| {
-        s.theme = theme.clone();
+        s.theme = theme;
         s.dark = mode == "dark";
+        s.clear = clear;
     })?;
     windows::apply_look(&app);
-    let _ = app.emit("look", serde_json::json!({ "theme": theme, "mode": mode }));
+    let mut look = store.get().look();
+    look["from"] = window.label().into(); // that window has already changed
+    let _ = app.emit("look", look);
     Ok(())
 }
 

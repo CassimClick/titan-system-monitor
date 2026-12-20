@@ -1,5 +1,5 @@
 // The Uninstaller page: every installed app, what it left on the disk, and one button to remove it.
-import { dialog, disk, h, invoke, label as face, setText, tile, toast } from './shared.js';
+import { dialog, disk, enter, h, invoke, label as face, setText, tile, toast } from './shared.js';
 
 const $ = (q) => document.querySelector(q);
 const body = $('#installed-rows');
@@ -68,6 +68,7 @@ async function pick(a) {
   $('#detail').replaceChildren(
     h('div', { class: 'scroll' }, h('div', { class: 'who' }, tile(a, true), h('div', { style: { minWidth: 0 } }, h('h1', { title: a.id }, a.name), lead)), files),
     h('div', { class: 'acts foot-acts' }, go));
+  enter($('#detail').firstElementChild);
   let items;
   try { items = await invoke('uninstall_plan', { id: a.id }); } catch (e) { return setText(lead, String(e)); }
   if (mine !== turn || picked !== a.id) return;
@@ -87,6 +88,7 @@ async function pick(a) {
     return h('label', { class: 'file', title: l.map((i) => i.path).join('\n') }, box,
       h('span', { style: { minWidth: 0 } }, h('b', {}, l[0].kind), h('small', { class: 'cut' }, '\u200e' + (l.length > 1 ? `${l.length} items` : l[0].path))), h('span', { class: 'num' }, size(sum)));
   }));
+  enter(files);
   label();
   go.disabled = busy;
   go.onclick = () => confirm(a, chosen(), total());

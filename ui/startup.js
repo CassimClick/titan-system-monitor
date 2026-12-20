@@ -1,5 +1,5 @@
 // The Startup page: what opens by itself when you log in, with ways to add and remove.
-import { dialog, h, ico, invoke, label, setText, tile, toast } from './shared.js';
+import { dialog, enter, h, ico, invoke, label, setText, tile, toast } from './shared.js';
 
 const $ = (q) => document.querySelector(q);
 let turn = 0;
@@ -20,6 +20,7 @@ export function page() {
   const mark = h('img', { alt: '' });
   invoke('logo').then((src) => { if (src) mark.src = src; });
 
+  let first = true;
   async function load() {
     const mine = ++turn, s = await invoke('startup_list');
     if (mine !== turn) return;
@@ -32,6 +33,8 @@ export function page() {
     helpers.replaceChildren(...s.helpers.map((x) => row(pic(x), x.name, x.missing ? `${GONE}, ${x.id}` : x.id,
       onOff(`Start ${x.name} at login`, x.on, (v) => invoke('startup_switch', { id: x.id, on: v }).then(() => toast(`${x.name} ${v ? 'starts' : 'stays off'} from your next login.`)).then(load)))));
     if (!s.helpers.length) helpers.append(h('p', { class: 'none' }, 'No helpers start at login.'));
+    if (first) enter(titan, apps, helpers);
+    first = false;
   }
   async function change(command, id, done) {
     try { await invoke(command, { id }); toast(done); } catch (e) { toast(String(e)); }

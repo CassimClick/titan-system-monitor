@@ -13,17 +13,24 @@ pub struct Settings {
     pub logo: String,
     pub theme: String,
     pub dark: bool,
+    /// How see-through the windows are, 0 to 100. None until the slider is used: each theme has its own.
+    pub clear: Option<u8>,
     /// Open at login, and where Titan was when macOS was last asked to do that.
     pub login: bool,
     pub login_path: String,
 }
 
-pub const THEMES: [&str; 3] = ["dusk", "ocean", "amber"];
+pub const THEMES: [&str; 4] = ["dusk", "ocean", "amber", "glass"];
 
 impl Settings {
     /// The theme, or the first one if the file names something Titan does not have.
     pub fn theme(&self) -> &str {
         THEMES.iter().find(|t| **t == self.theme).unwrap_or(&THEMES[0])
+    }
+
+    /// What the pages need to know to draw themselves.
+    pub fn look(&self) -> serde_json::Value {
+        serde_json::json!({ "theme": self.theme(), "mode": self.mode(), "clear": self.clear.map(|c| c.min(100)) })
     }
 
     pub fn mode(&self) -> &'static str {
@@ -33,7 +40,7 @@ impl Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true, login: true, login_path: String::new() }
+        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true, clear: None, login: true, login_path: String::new() }
     }
 }
 
@@ -103,7 +110,8 @@ mod tests {
     fn older_files_still_load() {
         let s: Settings = serde_json::from_str(r#"{"menu_bar":"cpu"}"#).unwrap();
         assert!(s.menu_bar == Show::Cpu && s.logo == "rocket-blue" && s.theme() == "dusk" && s.mode() == "dark" && s.login);
-        let odd: Settings = serde_json::from_str(r#"{"theme":"';alert(1)//","dark":false}"#).unwrap();
-        assert_eq!((odd.theme(), odd.mode()), ("dusk", "light"));
+        let odd: Settings = serde_json::from_str(r#"{"theme":"';alert(1)//","dark":false,"clear":250}"#).unwrap();
+        assert_eq!(odd.look(), serde_json::json!({ "theme": "dusk", "mode": "light", "clear": 100 }));
+        assert!(s.look()["clear"].is_null());
     }
 }

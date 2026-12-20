@@ -1,7 +1,9 @@
-/* Three themes, each with a light and a dark side. Every pair was checked for text contrast and
+/* Four themes, each with a light and a dark side. Every pair was checked for text contrast and
    for chart colours that stay apart for colour-blind readers. Attributes work on any element,
-   which is how Settings shows small previews. */
+   which is how Settings shows small previews.
+   --usual is how see-through a theme is until the slider is used, --reach how far the slider goes. */
 [data-mode="dark"] {
+  --usual: .12; --reach: .74;
   color-scheme: dark;
   --ink: #ffffff;
   --sheet: rgba(255, 255, 255, .09);
@@ -17,6 +19,7 @@
   --shade: rgba(0, 0, 0, .30);
 }
 [data-mode="light"] {
+  --usual: .12; --reach: .62;
   color-scheme: light;
   --sheet: rgba(255, 255, 255, .50);
   --sheet-edge: rgba(255, 255, 255, .85);
@@ -36,3 +39,5 @@
 [data-theme="ocean"][data-mode="light"] { --g1: 220 243 244; --g2: 219 233 248; --g3: 221 224 246; --ink: #122a3a; --ink-2: #435d70; --series-1: #0b86a3; --series-2: #d9591c; --series-3: #6f55dc; --accent: #086a82; --on-accent: #fff; }
 [data-theme="amber"][data-mode="dark"] { --g1: 135 76 30; --g2: 110 59 50; --g3: 61 43 60; --ink-2: #f3e0cf; --series-1: #cb890d; --series-2: #d9608f; --series-3: #3f97d6; --accent: #ffcf86; --on-accent: #3b2206; --float: #3a2524; }
 [data-theme="amber"][data-mode="light"] { --g1: 253 236 203; --g2: 249 224 208; --g3: 240 217 218; --ink: #38220f; --ink-2: #6b4f38; --series-1: #b36a00; --series-2: #c93c78; --series-3: #2b74c9; --accent: #8a4f00; --on-accent: #fff; }
+[data-theme="glass"][data-mode="dark"] { --usual: .42; --g1: 62 72 86; --g2: 46 52 66; --g3: 36 38 54; --ink-2: #dbe1ec; --well: rgba(14, 17, 28, .40); --sel: rgba(255, 255, 255, .13); --sheet: rgba(255, 255, 255, .10); --sheet-edge: rgba(255, 255, 255, .24); --series-1: #7086f2; --series-2: #1fa67f; --series-3: #cf8528; --accent: #b3beff; --on-accent: #171d40; --float: #2a2f3e; }
+[data-theme="glass"][data-mode="light"] { --usual: .42; --g1: 250 252 255; --g2: 238 242 249; --g3: 225 231 243; --ink: #18202f; --ink-2: #465064; --sheet: rgba(255, 255, 255, .55); --series-1: #4a5bd8; --series-2: #0d8a66; --series-3: #b06a00; --accent: #3f4bc2; --on-accent: #fff; }
