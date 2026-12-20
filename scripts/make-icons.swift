@@ -1,4 +1,4 @@
-// Draws the app icon from assets/rocket-blue.png and the Gears menu bar icon from assets/logo.svg.
+// Draws the app icon from assets/rocket-blue.png and the menu bar icon Titan starts with.
 import AppKit
 import SwiftUI
 
@@ -14,7 +14,6 @@ func rgb(_ h: Int) -> NSColor {
     NSColor(deviceRed: CGFloat(h >> 16 & 255) / 255, green: CGFloat(h >> 8 & 255) / 255, blue: CGFloat(h & 255) / 255, alpha: 1)
 }
 let color = NSImage(contentsOfFile: "assets/rocket-blue.png")!
-let mono = NSImage(contentsOfFile: "assets/logo.svg")!
 
 func appIcon(_ w: Int, _ path: String) {
     render(w, path) { s in
@@ -41,4 +40,4 @@ for p in [16, 32, 128, 256, 512] {
     appIcon(p * 2, "build/Titan.iconset/icon_\(p)x\(p)@2x.png")
 }
 appIcon(512, "icons/icon.png")
-render(44, "icons/tray.png") { s in mono.draw(in: NSRect(x: 2, y: 2, width: s - 4, height: s - 4)) }
+render(44, "icons/tray.png") { s in color.draw(in: NSRect(x: 0, y: 0, width: s, height: s)) }

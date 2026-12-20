@@ -11,12 +11,13 @@ use tauri::{image::Image, AppHandle, Manager};
 
 pub const CUSTOM: &str = "custom";
 /// id, name, picture. The first is the app icon and what a new user gets.
-pub const BUILT_IN: [(&str, &str, &[u8]); 3] = [
+pub const BUILT_IN: [(&str, &str, &[u8]); 2] = [
     ("rocket-blue", "Blue rocket", include_bytes!("../assets/rocket-blue.png")),
-    ("gears", "Gears", include_bytes!("../assets/logo.png")),
     ("rocket-purple", "Purple rocket", include_bytes!("../assets/rocket-purple.png")),
 ];
-const MAX_BYTES: usize = 20 * 1024 * 1024;
+/// What an uploaded logo may be. The page checks the first two as well, to answer faster.
+const MAX_BYTES: usize = 2 * 1024 * 1024;
+const MAX_SIDE: u32 = 4096;
 
 fn square(side: f64, inset: f64) -> NSRect {
     NSRect::new(NSPoint::new(inset, inset), NSSize::new(side - 2.0 * inset, side - 2.0 * inset))
@@ -47,11 +48,20 @@ fn decode(bytes: &[u8]) -> Option<Retained<NSImage>> {
     (img.isValid() && s.width > 0.0 && s.height > 0.0).then_some(img)
 }
 
-/// Turns any picture macOS can open (PNG, JPEG, SVG, HEIC, WebP, ICNS) into a square 512 px PNG,
-/// keeping its proportions.
+/// Width and height from the start of a PNG file. None for anything that is not a PNG, whatever its name.
+fn png_size(bytes: &[u8]) -> Option<(u32, u32)> {
+    let number = |at: usize| Some(u32::from_be_bytes(bytes.get(at..at + 4)?.try_into().ok()?));
+    (bytes.starts_with(b"\x89PNG\r\n\x1a\n") && bytes.get(12..16)? == b"IHDR").then_some((number(16)?, number(20)?))
+}
+
+/// Turns an uploaded PNG into a square 512 px one, keeping its proportions.
 pub fn normalise(bytes: &[u8]) -> Result<Vec<u8>, String> {
+    let (w, h) = png_size(bytes).ok_or("Choose a PNG picture.")?;
     if bytes.len() > MAX_BYTES {
-        return Err("That picture is too large. Choose one under 20 MB.".into());
+        return Err("That picture is too large. Choose a PNG under 2 MB.".into());
+    }
+    if w.max(h) > MAX_SIDE {
+        return Err(format!("That picture is {w} by {h} pixels. Choose one up to {MAX_SIDE} by {MAX_SIDE}."));
     }
     autoreleasepool(|_| {
         let img = decode(bytes)?;
@@ -154,17 +164,10 @@ pub fn choose(store: &Store, id: &str, upload: Option<Vec<u8>>) -> Result<(), St
 pub fn apply(app: &AppHandle) {
     let (id, art) = current(&app.state::<Store>());
     if let Some(tray) = app.tray_by_id("titan") {
-        // Gears is a single-colour shape that follows the menu bar; others keep their colours.
-        let done = if id == "gears" {
-            tray.set_icon_templated(Some(tauri::include_image!("icons/tray.png")))
-        } else {
-            match menu_bar(&art).and_then(|p| Image::from_bytes(&p).ok()) {
-                Some(i) => tray.set_icon(Some(i)),
-                None => Ok(()),
+        if let Some(i) = menu_bar(&art).and_then(|p| Image::from_bytes(&p).ok()) {
+            if let Err(e) = tray.set_icon(Some(i)) {
+                eprintln!("could not change the menu bar icon: {e}");
             }
-        };
-        if let Err(e) = done {
-            eprintln!("could not change the menu bar icon: {e}");
         }
     }
     let Some(mtm) = MainThreadMarker::new() else { return };
@@ -180,7 +183,17 @@ pub fn apply(app: &AppHandle) {
 mod tests {
     use super::*;
 
-    const SVG: &[u8] = br##"<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><rect width="200" height="100" fill="#f00"/></svg>"##;
+    /// A red picture, twice as wide as it is high.
+    fn wide() -> Vec<u8> {
+        autoreleasepool(|_| unsafe {
+            let rep = NSBitmapImageRep::initWithBitmapDataPlanes_pixelsWide_pixelsHigh_bitsPerSample_samplesPerPixel_hasAlpha_isPlanar_colorSpaceName_bytesPerRow_bitsPerPixel(
+                NSBitmapImageRep::alloc(), std::ptr::null_mut(), 200, 100, 8, 4, true, false, NSDeviceRGBColorSpace, 0, 0,
+            ).unwrap();
+            let red = NSColor::colorWithDeviceRed_green_blue_alpha(1.0, 0.0, 0.0, 1.0);
+            (0..200).for_each(|x| (0..100).for_each(|y| rep.setColor_atX_y(&red, x, y)));
+            png(&rep).unwrap()
+        })
+    }
 
     fn alpha(png: &[u8], x: isize, y: isize) -> f64 {
         let rep = NSBitmapImageRep::imageRepWithData(&NSData::with_bytes(png)).unwrap().downcast::<NSBitmapImageRep>().unwrap();
@@ -198,11 +211,27 @@ mod tests {
 
     #[test]
     fn uploads_keep_their_proportions() {
-        let art = normalise(SVG).unwrap();
+        let art = normalise(&wide()).unwrap();
         assert!(alpha(&art, 256, 256) > 0.9, "drawn in the middle");
         assert!(alpha(&art, 256, 20) < 0.1, "a wide picture is not stretched");
-        assert!(normalise(b"not a picture").is_err());
-        assert!(normalise(&[]).is_err());
+    }
+
+    #[test]
+    fn uploads_must_be_small_png_files() {
+        let says = |b: &[u8]| normalise(b).unwrap_err();
+        let png = wide();
+        for other in [&b""[..], b"not a picture", b"<svg xmlns='http://www.w3.org/2000/svg'/>", b"\xff\xd8\xff\xe0 a jpeg", &png[..12]] {
+            assert_eq!(says(other), "Choose a PNG picture.");
+        }
+        let mut heavy = png.clone();
+        heavy.resize(MAX_BYTES, 0);
+        assert!(normalise(&heavy).is_ok(), "exactly 2 MB is fine");
+        heavy.push(0);
+        assert!(says(&heavy).contains("under 2 MB"));
+        let mut huge = png.clone();
+        huge[16..20].copy_from_slice(&5000u32.to_be_bytes());
+        assert!(says(&huge).contains("5000 by 100"));
+        assert!(normalise(&png[..60]).is_err(), "a damaged file");
     }
 
     #[test]
@@ -212,9 +241,11 @@ mod tests {
         assert_eq!(current(&store).0, "rocket-blue");
         assert!(choose(&store, CUSTOM, None).is_err(), "nothing uploaded yet");
         assert!(choose(&store, "../x", None).is_err());
-        choose(&store, "gears", None).unwrap();
-        assert_eq!(current(&store).0, "gears");
-        choose(&store, CUSTOM, Some(normalise(SVG).unwrap())).unwrap();
+        choose(&store, "rocket-purple", None).unwrap();
+        assert_eq!(current(&store).0, "rocket-purple");
+        store.set(|s| s.logo = "gears".into()).unwrap();
+        assert_eq!(current(&store).0, "rocket-blue", "a logo Titan no longer has");
+        choose(&store, CUSTOM, Some(normalise(&wide()).unwrap())).unwrap();
         assert_eq!(current(&Store::at(dir.clone())).0, CUSTOM);
         std::fs::remove_file(dir.join("logo.png")).unwrap();
         assert_eq!(current(&store).0, "rocket-blue");

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4 (20 December 2026)
+
+### Changed
+
+- An uploaded logo must be a PNG of up to 2 MB and 4096 by 4096 pixels. Titan looks inside the file, so a renamed picture does not pass.
+- The Gears logo is gone. The blue and purple rockets stay, and anyone who used Gears gets the blue one.
+- About shows the release date.
+- Every section in Settings has its own icon.
+
 ## 1.3 (20 December 2026)
 
 ### New

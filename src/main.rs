@@ -28,9 +28,21 @@ fn short_version() -> &'static str {
     v.strip_suffix(".0").unwrap_or(v)
 }
 
+/// "20 December 2026", from the newest entry in the changelog.
+fn released() -> &'static str {
+    let top = include_str!("../CHANGELOG.md").lines().find_map(|l| l.strip_prefix("## ")).unwrap_or_default();
+    top.split_once('(').map_or("", |(_, date)| date.trim_end_matches(')'))
+}
+
+#[derive(Serialize)]
+struct About {
+    version: &'static str,
+    released: &'static str,
+}
+
 #[tauri::command]
-fn version() -> &'static str {
-    short_version()
+fn about() -> About {
+    About { version: short_version(), released: released() }
 }
 
 /// macOS's usual menus, with who made Titan in "About Titan".
@@ -41,7 +53,7 @@ fn menus(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
             name: Some("Titan".into()),
             version: Some(short_version().into()),
             short_version: Some(String::new()),
-            credits: Some(concat!("Developed by ", env!("CARGO_PKG_AUTHORS")).into()),
+            credits: Some(format!("Released {}\nDeveloped by {}", released(), env!("CARGO_PKG_AUTHORS"))),
             copyright: Some(concat!("© 2026 ", env!("CARGO_PKG_AUTHORS")).into()),
             ..Default::default()
         };
@@ -300,7 +312,7 @@ fn main() {
         .manage(Shared::default())
         .manage(Upload::default())
         .invoke_handler(tauri::generate_handler![
-            version, start, visible, children, quit, stop_process, icon, open_main, hide_popover, exit,
+            about, start, visible, children, quit, stop_process, icon, open_main, hide_popover, exit,
             logo, logos, upload_logo, save_logo, set_look,
             installed, app_size, uninstall_plan, uninstall,
             startup_list, startup_choices, startup_add, startup_remove, startup_switch, startup_titan, startup_settings
@@ -328,4 +340,17 @@ fn main() {
             RunEvent::Reopen { .. } => windows::open_main(app),
             _ => {}
         });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_changelog_starts_with_this_version_and_its_date() {
+        let top = include_str!("../CHANGELOG.md").lines().find(|l| l.starts_with("## ")).unwrap();
+        assert!(top.starts_with(&format!("## {} (", short_version())), "{top}");
+        let parts: Vec<&str> = released().split(' ').collect();
+        assert!(parts.len() == 3 && parts[0].parse::<u8>().is_ok() && parts[2].parse::<u16>().is_ok(), "{parts:?}");
+    }
 }

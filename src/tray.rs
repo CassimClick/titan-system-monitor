@@ -87,7 +87,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         ],
     )?;
     let icon = TrayIconBuilder::with_id("titan")
-        .icon_templated(tauri::include_image!("icons/tray.png"))
+        .icon(tauri::include_image!("icons/tray.png"))
         .tooltip("Titan")
         .menu(&menu)
         .show_menu_on_left_click(false)

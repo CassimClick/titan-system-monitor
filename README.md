@@ -7,9 +7,9 @@
 **A light, good-looking system monitor for your Mac.**<br>
 See what is using your memory, processor, disk and network, and stop it in one click.
 
-Version 1.3 · macOS 13 or later · Apple silicon · Built with Rust
+Version 1.4 · macOS 13 or later · Apple silicon · Built with Rust
 
-[**Download for Mac**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.3.dmg) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
+[**Download for Mac**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.4.dmg) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
 
 <img src="docs/screenshots/hero.png" alt="Titan's window with its menu bar panel open in front of it">
 
@@ -32,7 +32,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 - **Every drive.** Your Mac's own disk, USB drives, memory cards, disk images and network drives appear as you connect them.
 - **Control what starts with your Mac.** Add or remove the apps that open at login, and switch off background helpers you do not need.
 - **A clean uninstaller.** See an app's data, caches, settings and startup entries before you remove it. Titan asks first, then deletes everything for good.
-- **Your style.** Four themes, each in light and dark, a slider for how see-through the windows are, and your choice of logo. You can also upload your own.
+- **Your style.** Four themes, each in light and dark, a slider for how see-through the windows are, and your choice of logo. You can also upload your own PNG.
 - **Easy on your Mac.** The app is under 7 MB. It needs no administrator password to read your Mac's sensors.
 
 ## Screenshots
@@ -51,7 +51,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 
 You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. Titan has been tested on macOS 15.
 
-1. Download [**Titan-1.3.dmg**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.3.dmg) (2.7 MB).
+1. Download [**Titan-1.4.dmg**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.4.dmg) (2.8 MB).
 2. Open it and drag **Titan** onto **Applications**.
 3. Open Titan from Applications.
 

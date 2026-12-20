@@ -50,7 +50,7 @@ navs.settings = { b: h('button', { class: 'gear', 'aria-label': 'Settings', titl
 $('#foot').append(navs.settings.b, modeSwitch());
 
 // Building blocks for the detail side
-const well = (title, side, ...kids) => h('section', { class: 'well' }, h('header', {}, h('h3', {}, title), side), ...kids);
+const well = (title, side, ...kids) => h('section', { class: 'well' }, h('header', {}, h('h3', {}, ...[title].flat()), side), ...kids);
 const legend = (items, box) => h('div', { class: 'legend' + (box ? ' box' : '') }, ...items.map(([c, n, b]) => h('span', {}, h('i', { style: { background: c } }), n, b)));
 function head(title, lead) {
   const a = h('h1'), b = h('p', { class: 'lead num' });
@@ -184,7 +184,7 @@ function themes() {
     return [id, mini, h('button', { class: 'pick', role: 'radio', onclick: () => chooseLook({ theme: id }) }, mini, name)];
   });
   const grid = h('div', { class: 'picks', role: 'radiogroup', 'aria-label': 'Theme' }, ...picks.map((p) => p[2]));
-  return well('Theme', modeSwitch(), follow(grid, () => {
+  return well(label('palette', 'Theme'), modeSwitch(), follow(grid, () => {
     const now = look();
     for (const [id, mini, el] of picks) { mini.dataset.mode = now.mode; el.setAttribute('aria-checked', String(now.theme === id)); }
   }), transparency());
@@ -197,7 +197,7 @@ function transparency() {
   const slide = h('input', { type: 'range', min: 0, max: 100, step: 1, 'aria-label': 'Transparency',
     oninput: () => { before ??= look(); setLook({ ...look(), clear: Number(slide.value) }); },
     onchange: () => { chooseLook({ clear: Number(slide.value) }, before ?? look()); before = null; } });
-  const box = h('div', { class: 'clear' }, h('b', {}, 'Transparency'), h('small', {}, 'Solid'), slide, h('small', {}, 'See-through'), out, reset);
+  const box = h('div', { class: 'clear' }, h('b', {}, ...label('drop', 'Transparency')), h('small', {}, 'Solid'), slide, h('small', {}, 'See-through'), out, reset);
   return follow(box, () => {
     const { clear } = look(), usual = getComputedStyle(document.documentElement).getPropertyValue('--usual') * 100;
     const v = clear ?? Math.round(usual);
@@ -210,18 +210,19 @@ function transparency() {
 }
 
 function about() {
-  const pic = h('img', { alt: '' }), version = h('span', { class: 'num' });
+  const pic = h('img', { alt: '' }), version = h('span', { class: 'num' }), date = h('span', { class: 'num' });
   invoke('logo').then((src) => { if (src) pic.src = src; });
-  invoke('version').then((v) => setText(version, 'Version ' + v));
-  return h('section', { class: 'well about', 'aria-label': 'About Titan' }, pic,
-    h('div', {}, h('h3', {}, 'Titan'), version), h('div', {}, h('b', {}, 'Developed by Cassim Mushi'), h('span', {}, '© 2026 Cassim Mushi')));
+  invoke('about').then((a) => { setText(version, 'Version ' + a.version); setText(date, 'Released ' + a.released); });
+  return well(label('info', 'About'), null, h('div', { class: 'about' }, pic,
+    h('div', {}, h('b', { class: 'app-name' }, 'Titan'), h('span', {}, version, ' · ', date)),
+    h('div', {}, h('b', {}, 'Developed by Cassim Mushi'), h('span', {}, '© 2026 Cassim Mushi'))));
 }
 
 function logos() {
   const grid = h('div', { class: 'picks logos', role: 'radiogroup', 'aria-label': 'Logo' });
   const state = h('p', { role: 'status' });
   const save = h('button', { class: 'btn solid', disabled: true }, ...label('check', 'Save Logo'));
-  const file = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Upload a logo' });
+  const file = h('input', { type: 'file', accept: '.png,image/png', hidden: true, 'aria-label': 'Upload a logo' });
   let saved = null, pick = null, list = [], fresh = false;
   const draw = () => {
     grid.replaceChildren(
@@ -240,7 +241,8 @@ function logos() {
     const f = file.files[0];
     file.value = '';
     if (!f) return;
-    if (f.size > 20 * 1024 * 1024) return toast('That picture is too large. Choose one under 20 MB.');
+    if (f.type !== 'image/png') return toast('Choose a PNG picture.');
+    if (f.size > 2 * 1024 * 1024) return toast(`That picture is ${(f.size / 1048576).toFixed(1)} MB. Choose a PNG under 2 MB.`);
     const url = await new Promise((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result); r.onerror = () => fail(r.error); r.readAsDataURL(f); }).catch(() => '');
     try {
       const src = await invoke('upload_logo', { data: url.split(',')[1] ?? '' });
@@ -254,7 +256,7 @@ function logos() {
     try { await invoke('save_logo', { id: pick }); await load(); toast('Logo saved.'); } catch (e) { toast(String(e)); draw(); }
   };
   load();
-  return well('Logo', null, h('p', {}, 'Used in the Dock, the menu bar and this window. A square picture with a clear background works best.'), grid, file, h('div', { class: 'save' }, state, save));
+  return well(label('picture', 'Logo'), h('div', { class: 'save' }, state, save), h('p', {}, 'Used in the Dock, the menu bar and this window. Upload a PNG of up to 2 MB. Square with a clear background works best.'), grid, file);
 }
 
 function confirmForce(r) {
