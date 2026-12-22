@@ -3,6 +3,7 @@ mod drives;
 mod erase;
 mod jobs;
 mod logo;
+mod panel;
 mod procs;
 mod sampler;
 #[cfg(feature = "selftest")]
@@ -91,7 +92,7 @@ fn start(shared: State<Shared>) -> Start {
 #[tauri::command]
 fn visible(window: WebviewWindow, shared: State<Shared>, on: bool) {
     // The panel's page can load before it is shown, so trust the window, not just the page.
-    shared.set_visible(window.label(), on && window.is_visible().unwrap_or(on));
+    shared.set_visible(window.label(), on && windows::is_shown(&window));
 }
 
 #[tauri::command]
@@ -302,6 +303,11 @@ fn hide_popover(app: AppHandle) {
 }
 
 #[tauri::command]
+fn pin(store: State<Store>, on: bool) -> Result<(), String> {
+    store.set(|s| s.pinned = on)
+}
+
+#[tauri::command]
 fn exit(app: AppHandle) {
     app.exit(0);
 }
@@ -312,7 +318,7 @@ fn main() {
         .manage(Shared::default())
         .manage(Upload::default())
         .invoke_handler(tauri::generate_handler![
-            about, start, visible, children, quit, stop_process, icon, open_main, hide_popover, exit,
+            about, start, visible, children, quit, stop_process, icon, open_main, hide_popover, pin, exit,
             logo, logos, upload_logo, save_logo, set_look,
             installed, app_size, uninstall_plan, uninstall,
             startup_list, startup_choices, startup_add, startup_remove, startup_switch, startup_titan, startup_settings

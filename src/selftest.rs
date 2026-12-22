@@ -91,7 +91,7 @@ fn act(app: &AppHandle, label: &str, js: &str) -> String {
         }
         "@where" => {
             let Some(w) = app.get_webview_window(label) else { return "no window".into() };
-            return format!("visible {:?} at {:?} size {:?}", w.is_visible(), w.outer_position(), w.outer_size());
+            return format!("shown {} visible {:?} at {:?} size {:?}", crate::windows::is_shown(&w), w.is_visible(), w.outer_position(), w.outer_size());
         }
         _ => {}
     }

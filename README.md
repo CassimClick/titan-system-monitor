@@ -7,9 +7,9 @@
 **A light, good-looking system monitor for your Mac.**<br>
 See what is using your memory, processor, disk and network, and stop it in one click.
 
-Version 1.4 · macOS 13 or later · Apple silicon · Built with Rust
+Version 1.5 · macOS 13 or later · Apple silicon · Built with Rust
 
-[**Download for Mac**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.4.dmg) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
+[**Download for Mac**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.5.dmg) · [Features](#features) · [Install](#install) · [Build it yourself](#build-it-yourself) · [What's new](CHANGELOG.md)
 
 <img src="docs/screenshots/hero.png" alt="Titan's window with its menu bar panel open in front of it">
 
@@ -18,6 +18,8 @@ Version 1.4 · macOS 13 or later · Apple silicon · Built with Rust
 ## In your menu bar
 
 Titan keeps one live reading in the menu bar. Click it for the whole picture: memory, processor, storage, temperature, network speed and the hungriest apps. You can quit an app right there.
+
+It opens over full screen apps too. Click the pin to keep it open and on top while you work in something else.
 
 <img src="docs/screenshots/menu-bar.png" alt="The menu bar panel in a dark and a light theme">
 
@@ -51,7 +53,7 @@ Right-click the icon to choose what it shows: memory, processor, both, temperatu
 
 You need a Mac with Apple silicon (M1 or newer) and macOS 13 or later. Titan has been tested on macOS 15.
 
-1. Download [**Titan-1.4.dmg**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.4.dmg) (2.8 MB).
+1. Download [**Titan-1.5.dmg**](https://github.com/CassimClick/titan-system-monitor/raw/main/download/Titan-1.5.dmg) (2.7 MB).
 2. Open it and drag **Titan** onto **Applications**.
 3. Open Titan from Applications.
 
@@ -97,7 +99,7 @@ cargo test                     # runs the tests
 | `src/uninstall.rs` | Finds an app's files |
 | `src/erase.rs` | Deletes them for good, with the checks that protect everything else |
 | `src/drives.rs` | Lists the drives |
-| `src/tray.rs`, `src/windows.rs` | The menu bar icon and the two windows |
+| `src/tray.rs`, `src/windows.rs`, `src/panel.rs` | The menu bar icon, the window and the panel |
 | `src/settings.rs`, `src/logo.rs` | Saved choices and the logo |
 | `src/selftest.rs` | Drives and photographs the interface, only with `--features selftest` |
 | `ui/` | The interface in plain HTML, CSS and JavaScript. Theme colours are in `ui/themes.css` |

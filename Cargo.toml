@@ -1,6 +1,6 @@
 [package]
 name = "titan"
-version = "1.4.0"
+version = "1.5.0"
 authors = ["Cassim Mushi"]
 edition = "2021"
 description = "A light system monitor for the Mac menu bar and Dock"
@@ -18,15 +18,15 @@ libc = "0.2"
 core-foundation = "0.10"
 plist = "1"
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSData", "NSDictionary", "NSGeometry", "NSURL", "NSEnumerator", "NSObject", "NSFileManager", "NSError"] }
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphicsContext", "NSRunningApplication", "NSApplication", "NSResponder", "NSBezierPath", "NSColor", "NSGradient", "NSGraphics", "objc2-core-graphics", "objc2-core-foundation"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSData", "NSDictionary", "NSGeometry", "NSURL", "NSEnumerator", "NSObject", "NSFileManager", "NSError", "NSArray"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "libc", "NSWorkspace", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSGraphicsContext", "NSRunningApplication", "NSApplication", "NSResponder", "NSBezierPath", "NSColor", "NSGradient", "NSGraphics", "NSPanel", "NSWindow", "NSView", "NSScreen", "NSEvent", "block2", "objc2-core-graphics", "objc2-core-foundation"] }
+block2 = "0.6"
 
 # Only for the self-test build, never in the normal app.
-block2 = { version = "0.6", optional = true }
 objc2-web-kit = { version = "0.3", optional = true, default-features = false, features = ["std", "WKWebView", "WKSnapshotConfiguration", "block2", "objc2-app-kit"] }
 
 [features]
-selftest = ["dep:block2", "dep:objc2-web-kit"]
+selftest = ["dep:objc2-web-kit"]
 
 [profile.release]
 opt-level = "s"

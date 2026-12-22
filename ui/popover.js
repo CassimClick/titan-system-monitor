@@ -76,6 +76,18 @@ function render() {
 
 $('.pickby').append(ico('chev'));
 $('#sort').onchange = (e) => { by = e.target.value; render(); list.scrollTop = 0; };
+const pin = $('#pin');
+const setPin = (on) => {
+  pin.setAttribute('aria-pressed', on);
+  pin.title = on ? 'Stays open. Click to let it close by itself.' : 'Keep open and on top';
+};
+pin.append(ico('pin'));
+setPin(window.__PINNED__ === true);
+pin.onclick = async () => {
+  const on = pin.getAttribute('aria-pressed') !== 'true';
+  setPin(on);
+  try { await invoke('pin', { on }); } catch { setPin(!on); }
+};
 $('#open').onclick = () => invoke('open_main');
 document.onkeydown = (e) => {
   if (e.key !== 'Escape') return;

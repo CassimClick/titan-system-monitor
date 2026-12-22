@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5 (21 December 2026)
+
+### New
+
+- **The menu bar panel opens over full screen apps** and stays on top of them. The full screen app keeps its place.
+- **Pin.** The pin beside Open Titan keeps the panel open while you click and type in other apps. Click the menu bar icon to put it away.
+
+### Changed
+
+- Background has its own icon. The old one looked like the light mode sun.
+
+### Fixed
+
+- With more than one screen, the panel opens on the screen whose icon you clicked, even when a full screen app has hidden the menu bar.
+
 ## 1.4 (20 December 2026)
 
 ### Changed

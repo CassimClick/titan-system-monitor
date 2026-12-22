@@ -18,7 +18,7 @@ const ICONS = {
   temp: '<path d="M14 14.5V5a2.5 2.5 0 0 0-5 0v9.5a4.5 4.5 0 1 0 5 0Z"/><path d="M11.5 9v8"/>',
   gpu: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/>',
   apps: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
-  cog: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+  layers: '<path d="m12 3.5 9 4.7-9 4.7-9-4.7 9-4.7Z"/><path d="m3 12.4 9 4.7 9-4.7"/><path d="m3 16.4 9 4.7 9-4.7"/>',
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
   chev: '<path d="m9 5 7 7-7 7"/>',
@@ -37,6 +37,7 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   quit: '<path d="M10 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H10M15.5 16.5 20 12l-4.5-4.5M20 12H9.5"/>',
   bolt: '<path d="M13 2.5 5 13.5h6L10.5 21.5 19 10h-6l0-7.5Z"/>',
+  pin: '<path d="M9 3.5h6M10 3.5v6l-3.5 4.5h11L14 9.5v-6M12 14v6.5"/>',
   power: '<path d="M12 3v9M7 6.6a7.5 7.5 0 1 0 10 0"/>',
   warn: '<path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17h.01"/>',
 };
@@ -250,7 +251,7 @@ const icons = new Map();
 export function tile(r, big) {
   const isApp = r.id.endsWith('.app');
   const size = big ? ' big' : '';
-  const e = h('div', { class: 'tile' + size }, ico(isApp ? 'apps' : 'cog'));
+  const e = h('div', { class: 'tile' + size }, ico(isApp ? 'apps' : 'layers'));
   if (isApp) {
     if (!icons.has(r.id)) icons.set(r.id, invoke('icon', { id: r.id }).then((src) => { if (!src) icons.delete(r.id); return src; }));
     icons.get(r.id).then((src) => {

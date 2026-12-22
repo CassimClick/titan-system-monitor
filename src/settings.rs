@@ -18,6 +18,8 @@ pub struct Settings {
     /// Open at login, and where Titan was when macOS was last asked to do that.
     pub login: bool,
     pub login_path: String,
+    /// The menu bar panel stays open when the user clicks somewhere else.
+    pub pinned: bool,
 }
 
 pub const THEMES: [&str; 4] = ["dusk", "ocean", "amber", "glass"];
@@ -40,7 +42,7 @@ impl Settings {
 
 impl Default for Settings {
     fn default() -> Self {
-        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true, clear: None, login: true, login_path: String::new() }
+        Self { menu_bar: Show::default(), logo: "rocket-blue".into(), theme: THEMES[0].into(), dark: true, clear: None, login: true, login_path: String::new(), pinned: false }
     }
 }
 
